@@ -150,3 +150,41 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Scaffold(body: AdaptiveBox());
 }
+
+/// Wraps [field] so it works inside an app that still uses
+/// `package:flutter/material.dart`, with the colors that app already has.
+Widget fieldForFlutterMaterialHost({
+  required Widget field,
+  required Brightness brightness,
+  required Color primary,
+  required Color onPrimary,
+  required Color surface,
+  required Color onSurface,
+  required Color error,
+  required Color onError,
+  String? fontFamily,
+}) {
+  // #region flutter_material_host
+  final theme = ThemeData(
+    colorScheme: ColorScheme(
+      brightness: brightness,
+      primary: primary,
+      onPrimary: onPrimary,
+      secondary: primary,
+      onSecondary: onPrimary,
+      error: error,
+      onError: onError,
+      surface: surface,
+      onSurface: onSurface,
+    ),
+    fontFamily: fontFamily,
+    extensions: const [MREFieldsTheme()],
+  );
+  final wrapped = Theme(
+    data: theme,
+    child: Material(type: MaterialType.transparency, child: field),
+  );
+  // #endregion flutter_material_host
+
+  return wrapped;
+}

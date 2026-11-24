@@ -188,6 +188,100 @@ void main() {
       expect(find.byType(ListTile), findsOneWidget);
     });
 
+    group('forgiving search', () {
+      final aland = MRECountries.byIsoCode('AX')!;
+      final ivoryCoast = MRECountries.byIsoCode('CI')!;
+
+      testWidgets('ignores accents and apostrophes', (tester) async {
+        await _pump(
+          tester,
+          _body(countries: [_egypt, aland, ivoryCoast]),
+        );
+
+        await _search(tester, 'aland');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.textContaining('Åland'), findsOneWidget);
+
+        await _search(tester, "cote d'ivoire");
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.textContaining('Ivoire'), findsOneWidget);
+      });
+
+      testWidgets('matches every word, in any order', (tester) async {
+        await _pump(
+          tester,
+          _body(countries: [_egypt, _saudi, _uae]),
+        );
+
+        await _search(tester, 'arab united');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.text('United Arab Emirates'), findsOneWidget);
+
+        await _search(tester, 'arab');
+        expect(find.byType(ListTile), findsNWidgets(2));
+      });
+
+      testWidgets('finds Arabic names typed without hamza or vowel marks',
+          (tester) async {
+        await _pump(
+          tester,
+          _body(
+            countries: [_egypt, _saudi, _uae],
+            nameBuilder: (c) => switch (c.isoCode) {
+              'EG' => 'مَصْر',
+              'SA' => 'السعودية',
+              'AE' => 'الإمارات العربية المتحدة',
+              _ => c.name,
+            },
+          ),
+        );
+
+        await _search(tester, 'الامارات');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.text('الإمارات العربية المتحدة'), findsOneWidget);
+
+        await _search(tester, 'مصر');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.text('مَصْر'), findsOneWidget);
+      });
+
+      testWidgets('still finds a country by its English name', (tester) async {
+        await _pump(
+          tester,
+          _body(
+            countries: [_egypt, _saudi],
+            nameBuilder: (c) => c.isoCode == 'EG' ? 'مصر' : 'السعودية',
+          ),
+        );
+
+        await _search(tester, 'egypt');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.text('مصر'), findsOneWidget);
+      });
+
+      testWidgets('reads Arabic-Indic digits in a dial code', (tester) async {
+        await _pump(
+          tester,
+          _body(countries: [_egypt, _saudi, _uae]),
+        );
+
+        await _search(tester, '+٩٧١');
+        expect(find.byType(ListTile), findsOneWidget);
+        expect(find.text('United Arab Emirates'), findsOneWidget);
+      });
+
+      testWidgets('shows the whole list again for text without letters',
+          (tester) async {
+        await _pump(
+          tester,
+          _body(countries: [_egypt, _saudi, _uae]),
+        );
+
+        await _search(tester, ' + ');
+        expect(find.byType(ListTile), findsNWidgets(3));
+      });
+    });
+
     testWidgets('takes its texts from MREFieldsStrings', (tester) async {
       await _pump(
         tester,

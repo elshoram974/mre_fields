@@ -124,4 +124,30 @@ void main() {
       );
     });
   });
+
+  testWidgets('flutter_material_host: the field reads the host colors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: fieldForFlutterMaterialHost(
+          field: const MRETextField(labelText: 'Name'),
+          brightness: Brightness.dark,
+          primary: const Color(0xFF00897B),
+          onPrimary: const Color(0xFFFFFFFF),
+          surface: const Color(0xFF121212),
+          onSurface: const Color(0xFFFFFFFF),
+          error: const Color(0xFFB00020),
+          onError: const Color(0xFFFFFFFF),
+          fontFamily: 'Cairo',
+        ),
+      ),
+    );
+
+    final context = tester.element(find.byType(MRETextField));
+    expect(Theme.of(context).colorScheme.primary, const Color(0xFF00897B));
+    expect(Theme.of(context).textTheme.bodyMedium?.fontFamily, 'Cairo');
+    expect(MREFieldsTheme.of(context).fieldBorderRadius, 12);
+    expect(tester.takeException(), isNull);
+  });
 }

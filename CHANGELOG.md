@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.1] - 2026-11-24
+
+### Added
+- `mreFoldSearchText` folds text for a forgiving search: it ignores case and
+  accents, drops Arabic vowel marks and tatweel, unifies the Arabic letters
+  people type interchangeably (alef forms, yeh forms, teh marbuta) and turns
+  Arabic-Indic and Persian digits into ASCII digits.
+- A guide section on using the fields in an app that still uses
+  `package:flutter/material.dart`: the localization delegates and the theme
+  wrapper it needs (see `doc/theme.md`).
+
+### Changed
+- The country search of `MRECountryPickerBody`, `showMRECountryPicker`,
+  `MREPhoneField` and `MREPhoneFormField` now uses `mreFoldSearchText`: `aland`
+  finds Åland, `الامارات` finds `الإمارات`, `+٩٧١` finds the United Arab
+  Emirates. It matches every word in any order (`arab united`), and still
+  matches the English name when `nameBuilder` or `countryNameBuilder` shows
+  another language.
+- CI uses the current `actions/checkout` and `actions/setup-java`.
+
 ## [0.4.0] - 2026-11-17
 
 ### Breaking

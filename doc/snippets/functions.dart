@@ -86,3 +86,16 @@ List<Object?> quickExamples(Uint8List bytes) {
 
   return [direction, isRtl, cities, type];
 }
+
+/// Finds the names that contain every word the user typed, in any spelling.
+List<String> findNames(List<String> names, String query) {
+  // #region fold_search
+  final words = mreFoldSearchText(query).split(' ');
+  final found = [
+    for (final name in names)
+      if (words.every(mreFoldSearchText(name).contains)) name,
+  ];
+  // #endregion fold_search
+
+  return found;
+}

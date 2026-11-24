@@ -10,6 +10,7 @@ view model, a report, a validator or a test, with no widget on screen.
 | `String.textDirection`, `isRtl`, `directionOr`, `autoTextAlign` | extension | The same checks as getters |
 | `safeDisplayText(text)` | function | Replaces unpaired surrogates that make Flutter throw |
 | `mreFilterSuggestions(all, query, limit:)` | function | The suggestions that match a query, ignoring case |
+| `mreFoldSearchText(text)` | function | Text folded for a forgiving search: case, accents, Arabic hamza and vowel marks, digits |
 | `mreSniffImageMimeType(bytes)` | function | The image type from the first bytes, or `null` |
 | `MREPastedImage` | class | An image as bytes, type and name |
 | `MREAttachmentsController` | class | Holds, adds, removes and replaces images, and notifies |
@@ -45,6 +46,21 @@ final clean = safeDisplayText(pasted); // lone surrogates become U+FFFD
 ```dart
 const cities = ['Cairo', 'Alexandria', 'Giza', 'Luxor', 'Aswan'];
 final matches = mreFilterSuggestions(cities, query, limit: 3);
+```
+
+## Search text
+
+`mreFoldSearchText` makes two spellings of the same word equal: `Åland` and
+`aland`, `Côte d’Ivoire` and `cote divoire`, `الإمارات` and `الامارات`, `مَصْر` and
+`مصر`, `+٩٧١` and `971`. Fold the text and the query, then compare words.
+
+<!-- snippet: fold_search -->
+```dart
+final words = mreFoldSearchText(query).split(' ');
+final found = [
+  for (final name in names)
+    if (words.every(mreFoldSearchText(name).contains)) name,
+];
 ```
 
 ## Check an image

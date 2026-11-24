@@ -33,6 +33,15 @@ void main() {
     expect(matchingCities('zzz'), isEmpty);
   });
 
+  test('fold_search: finds a name in any spelling and any word order', () {
+    const names = ['الإمارات العربية المتحدة', 'مصر', 'Côte d’Ivoire', 'Åland'];
+
+    expect(findNames(names, 'الامارات المتحدة'), ['الإمارات العربية المتحدة']);
+    expect(findNames(names, 'cote ivoire'), ['Côte d’Ivoire']);
+    expect(findNames(names, 'ALAND'), ['Åland']);
+    expect(findNames(names, 'zzz'), isEmpty);
+  });
+
   test('sniff: recognizes a PNG and rejects other data', () {
     expect(isPng(pngBytes), isTrue);
     expect(isPng(Uint8List.fromList('hello world'.codeUnits)), isFalse);

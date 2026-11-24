@@ -117,7 +117,8 @@ flutter run   # any device: phone, desktop or web
 | Validate a phone number in any field | `MREPhoneValidators.valid` | [Phone](doc/phone.md) |
 | Paste images into a field | `MRETextField(imagePaste:)` | [Image paste](doc/attachments.md) |
 | Change radius, padding and texts everywhere | `MREFieldsTheme`, `MREFieldsStrings` | [Theme](doc/theme.md) |
-| Use the rules with no widget | `MREPhoneNumber.parse`, `detectTextDirection`, `mreFilterSuggestions` | [Functions](doc/functions.md) |
+| Find a country however it is spelled | the picker search, `mreFoldSearchText` | [Phone](doc/phone.md) |
+| Use the rules with no widget | `MREPhoneNumber.parse`, `detectTextDirection`, `mreFilterSuggestions`, `mreFoldSearchText` | [Functions](doc/functions.md) |
 
 ### Choose the countries
 

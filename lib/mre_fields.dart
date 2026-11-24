@@ -37,7 +37,7 @@
 ///  * **Phone**: [MREPhoneField], [MREPhoneFormField], [MREPhoneController], [MREPhoneNumber],
 ///    [MREPhoneError], [MREPhoneValidators], [MRECountrySelection],
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
-///    [MRECountryPickerBody], [MREPhoneInputFormatter].
+///    [MRECountryPickerBody], [MREPhoneInputFormatter], [mreFoldSearchText].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
@@ -54,6 +54,7 @@ export 'src/attachments/model/mre_pasted_image.dart';
 export 'src/phone/field/mre_phone_controller.dart';
 export 'src/phone/field/mre_phone_field.dart';
 export 'src/phone/model/mre_country.dart';
+export 'src/phone/model/mre_country_search.dart';
 export 'src/phone/model/mre_country_selection.dart';
 export 'src/phone/model/mre_phone_digits.dart';
 export 'src/phone/model/mre_phone_number.dart';

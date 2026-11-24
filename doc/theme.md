@@ -108,6 +108,46 @@ class AdaptiveBox extends StatelessWidget {
 }
 ```
 
+## An app that still uses `package:flutter/material.dart`
+
+The fields are built on `package:material_ui`, whose `ThemeData` and
+`MaterialLocalizations` are separate types from the ones in
+`package:flutter/material.dart`. An app that has not moved yet (for example one
+on GetX) needs two things around the field, or it throws
+`No MaterialLocalizations found`:
+
+1. Add `GlobalMaterialLocalizations.delegate` from `package:material_ui` and
+   `GlobalCupertinoLocalizations.delegate` from `package:cupertino_ui` to the
+   app's `localizationsDelegates`, next to the ones it has.
+2. Wrap the field in a `material_ui` `Theme` built from the colors the app
+   already uses, and in a transparent `Material`:
+
+<!-- snippet: flutter_material_host -->
+```dart
+final theme = ThemeData(
+  colorScheme: ColorScheme(
+    brightness: brightness,
+    primary: primary,
+    onPrimary: onPrimary,
+    secondary: primary,
+    onSecondary: onPrimary,
+    error: error,
+    onError: onError,
+    surface: surface,
+    onSurface: onSurface,
+  ),
+  fontFamily: fontFamily,
+  extensions: const [MREFieldsTheme()],
+);
+final wrapped = Theme(
+  data: theme,
+  child: Material(type: MaterialType.transparency, child: field),
+);
+```
+
+Pass the colors from the app's own `Theme.of(context).colorScheme`. Remove the
+wrapper when the app moves to `material_ui`.
+
 ## Translate the texts
 
 Every text a field shows is in `MREFieldsStrings`, in English by default. Swap

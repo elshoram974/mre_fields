@@ -30,6 +30,7 @@ final field = MREPhoneFormField(
 | Pastes a `+1 204…` number | Finds Canada, not the United States: the whole number decides |
 | Pastes a number from an excluded country | Keeps it and says the country is not accepted |
 | Taps the country button | Opens a searchable list: a sheet on narrow windows, a dialog on wide ones |
+| Searches the list | Finds the country however it is spelled: see [Search in the picker](#search-in-the-picker) |
 
 ## Choose the countries
 
@@ -196,6 +197,22 @@ final sharing = MRECountries.byDialCode('+1'); // United States, Canada, ...
 
 A dial code can belong to several countries, so the ISO code is the key: two
 countries are equal when their ISO codes are.
+
+## Search in the picker
+
+The search box finds a country by what the user knows, not by how it is spelled:
+
+| The user types | Finds |
+|---|---|
+| `aland`, `cote d'ivoire`, `curacao` | Åland, Côte d’Ivoire, Curaçao |
+| `الامارات`, `افغانستان` | الإمارات, أفغانستان |
+| `مصر` | مَصْر, with its vowel marks |
+| `arab united` | United Arab Emirates: every word counts, in any order |
+| `+٩٧١`, `971`, `AE` | The United Arab Emirates, by dial code or ISO code |
+| `egypt` while the names are in Arabic | مصر: the English name always matches too |
+
+The rule is `mreFoldSearchText`, the same function you can use for your own
+lists: see the [functions guide](functions.md).
 
 ## The picker on its own
 

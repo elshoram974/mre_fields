@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../text/field/mre_text_field.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_country.dart';
+import '../model/mre_country_search.dart';
 
 /// Size of a flag emoji in the list.
 const double _flagSize = 24;
@@ -71,8 +72,8 @@ class MRECountryPickerBody extends StatefulWidget {
   /// Text when nothing matches. Defaults to `MREFieldsStrings.noCountriesFound`.
   final String? emptyText;
 
-  /// The name to show for a country, in your language. Search matches it too.
-  /// Defaults to the English name.
+  /// The name to show for a country, in your language. Search matches it, and
+  /// still matches the English name. Defaults to the English name.
   final String Function(MRECountry country)? nameBuilder;
 
   /// Whether to show each country's flag.
@@ -113,25 +114,30 @@ class _MRECountryPickerBodyState extends State<MRECountryPickerBody> {
     super.dispose();
   }
 
-  /// Each country with its lowercase search text, built once.
+  /// Each country with its folded search text, built once.
+  ///
+  /// The text holds the name shown, the English name, the ISO code and the dial
+  /// code, so a search in either language finds the country.
   List<(_CountryRow, String)> _buildEntries() {
     return [
       for (final country in widget.countries)
         () {
           final name = widget.nameBuilder?.call(country) ?? country.name;
-          final key = '$name ${country.isoCode} ${country.dialCodeWithPlus}'
-              .toLowerCase();
+          final key = mreFoldSearchText(
+            '$name ${country.name} ${country.isoCode} '
+            '${country.dialCodeWithPlus}',
+          );
           return (_CountryRow(country, name), key);
         }(),
     ];
   }
 
   List<_Row> _rows(String query) {
-    final needle = query.trim().toLowerCase();
-    if (needle.isNotEmpty) {
+    final words = mreFoldSearchText(query).split(' ');
+    if (words.first.isNotEmpty) {
       return [
         for (final (row, key) in _entries)
-          if (key.contains(needle)) row,
+          if (words.every(key.contains)) row,
       ];
     }
 
