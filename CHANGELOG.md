@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.5.0] - 2026-12-01
+
+### Added
+- **Phone enhancements.** `MREPhoneType` and `MREPhoneError.typeNotAllowed` to
+  restrict accepted lines (for example `{MREPhoneType.mobile}`),
+  `MREPhoneNumber.types`, `MREPhoneNumber.nsnFormatted`,
+  `MRECountry.exampleNumber`, `MREPhoneAsYouTypeFormatter`, and
+  `useCountryExampleHint` / `formatAsYouType` / `allowedTypes` on
+  `MREPhoneField` and `MREPhoneFormField`.
+- **Amount fields.** `MREAmountField`, `MREAmountFormField`,
+  `MREAmountController`, `MREAmountValue` (with exact `BigInt` `minorUnits`),
+  `MREAmountError`, `MREAmountInputFormatter` and `MREAmountValidators` with
+  live thousands grouping, Arabic-Indic/Persian digits, and LTR digit order.
+- **OTP verification fields.** `MREOtpField`, `MREOtpFormField`, `MREOtpMode`,
+  `MREOtpInputFormatter` and `mreNormalizeOtpInput` with `AutofillHints.oneTimeCode`,
+  full-code paste, always-LTR cells inside RTL layouts, and responsive cell
+  sizing.
+- **Password fields.** `MREPasswordField`, `MREPasswordFormField` and
+  `MREPasswordVisibilityButton` with visibility toggling, LTR direction lock,
+  and live hardware Caps Lock warnings.
+- **Text & attachment enhancements.** `MREDebouncer` and `onChangedDebounced` /
+  `debounceDuration` on `MRETextField` and `MRETextFormField`; `ArrowUp` /
+  `ArrowDown` / `Enter` / `Escape` keyboard navigation for `MRESuggestionBar`;
+  and image drag-and-drop (`MREImagePasteBehavior.enableDrop`) across platforms.
+- **Slim sub-exports.** `package:mre_fields/direction.dart`, `text.dart`,
+  `phone.dart`, `amount.dart`, `otp.dart` and `password.dart` so apps can import
+  only the slice they use without pulling phone/country metadata into text-only
+  bundles.
+
 ## [0.4.2] - 2026-12-01
 
 ### Changed

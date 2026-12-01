@@ -10,7 +10,8 @@ alwaysApply: true
 ## Layout
 
 ```text
-lib/mre_fields.dart            barrel: the only public entry
+lib/mre_fields.dart            barrel: full public surface
+lib/direction|text|phone|amount|otp|password.dart   slim sub-barrels
 lib/src/
   theme/                       tokens and texts            (imports nothing else)
   internal/                    helpers shared by features  (never exported)

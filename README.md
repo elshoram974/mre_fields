@@ -33,11 +33,18 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.4.0
+  mre_fields: ^0.5.0
 ```
 
 ```dart
 import 'package:mre_fields/mre_fields.dart';
+// Or import only the slice you need:
+// import 'package:mre_fields/direction.dart';
+// import 'package:mre_fields/text.dart';
+// import 'package:mre_fields/phone.dart';
+// import 'package:mre_fields/amount.dart';
+// import 'package:mre_fields/otp.dart';
+// import 'package:mre_fields/password.dart';
 ```
 
 ## Quick start
@@ -112,10 +119,13 @@ flutter run   # any device: phone, desktop or web
 |---|---|---|
 | Show text in its own direction | `MREAutoText`, `Text.autoDirection()` | [Text direction](doc/text.md) |
 | A form field that follows the language | `MRETextField` | [Text field](doc/text_field.md) |
-| Ask for a phone number | `MREPhoneField` | [Phone](doc/phone.md) |
-| Accept only some countries | `MRECountrySelection` | [Phone](doc/phone.md) |
+| Ask for a phone number | `MREPhoneField`, `MREPhoneFormField` | [Phone](doc/phone.md) |
+| Accept only some countries or line types | `MRECountrySelection`, `MREPhoneType` | [Phone](doc/phone.md) |
 | Validate a phone number in any field | `MREPhoneValidators.valid` | [Phone](doc/phone.md) |
-| Paste images into a field | `MRETextField(imagePaste:)` | [Image paste](doc/attachments.md) |
+| Ask for a monetary or numeric amount | `MREAmountField`, `MREAmountFormField`, `MREAmountValue` | [Amount](doc/amount.md) |
+| Ask for a verification / OTP code | `MREOtpField`, `MREOtpFormField` | [OTP](doc/otp.md) |
+| Ask for a password with toggle & Caps Lock warning | `MREPasswordField`, `MREPasswordFormField` | [Password](doc/password.md) |
+| Paste or drop images into a field | `MRETextField(imagePaste:)` | [Image paste](doc/attachments.md) |
 | Change radius, padding and texts everywhere | `MREFieldsTheme`, `MREFieldsStrings` | [Theme](doc/theme.md) |
 | Find a country however it is spelled | the picker search, `mreFoldSearchText` | [Phone](doc/phone.md) |
 | Use the rules with no widget | `MREPhoneNumber.parse`, `detectTextDirection`, `mreFilterSuggestions`, `mreFoldSearchText` | [Functions](doc/functions.md) |
@@ -219,6 +229,7 @@ reads the clipboard.
 - [API reference](https://pub.dev/documentation/mre_fields/latest/)
 - Guides: [theme](doc/theme.md), [text direction](doc/text.md),
   [text field](doc/text_field.md), [phone](doc/phone.md),
+  [amount](doc/amount.md), [OTP](doc/otp.md), [password](doc/password.md),
   [image paste](doc/attachments.md), [functions](doc/functions.md)
 - [Example app](example/example.md) and [changelog](CHANGELOG.md)
 
