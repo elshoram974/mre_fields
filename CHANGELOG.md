@@ -5,15 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-01
 
 ### Added
-- Recorded animated demos (`doc/images/amount-field.gif`, `otp-field.gif`,
-  `password-field.gif`, and refreshed `phone-field.gif` with live grouping and
-  country example hints) embedded across `README.md`, `doc/`, `example/example.md`
-  and pub.dev `screenshots:`.
-- Added interactive `AmountSection`, `OtpSection`, `PasswordSection` and web
-  recording demo pages (`?demo=amount|otp|password`) to the `example/` app.
+- **Zero-permission OTP SMS autofill (Android, iOS & Web).**
+  - Ships a lightweight native Android plugin (`MREFieldsPlugin`) backed by
+    Google Play Services **SMS User Consent API**
+    (`com.google.android.gms:play-services-auth-api-phone`). When an SMS arrives
+    while `MREOtpField` or `MREOtpFormField` is waiting for digits, Android
+    displays the system *"Allow `<App>` to read the message below and enter the
+    code?"* sheet — requiring **no `READ_SMS` permission** and **no 11-character
+    app hash** in the SMS body.
+  - Web support via the browser **WebOTP API**
+    (`navigator.credentials.get({ otp: { transport: ['sms'] } })`) with automatic
+    `AbortController` cleanup on dispose or completion.
+  - iOS and Android keyboard one-tap autofill via an `AutofillGroup` +
+    `AutofillHints.oneTimeCode` backing input.
+  - `enableSmsAutofill` (default `true`), `smsSenderPhoneNumber`, and injectable
+    `MRESmsOtpReader` / `MREPlatformSmsOtpReader` on `MREOtpField` and
+    `MREOtpFormField`, plus standalone `mreExtractOtpFromSms` (handling ASCII,
+    Arabic-Indic `٠-٩`, Persian `۰-۹`, and full-width digits) and
+    `MREOtpValidators` / `MREOtpError` / `MREOtpErrorText`.
+- **Password creation rules, live checklist & confirmation.**
+  - `MREPasswordRules` (including `MREPasswordRules.strong`) checks `minLength`,
+    `maxLength`, uppercase, lowercase, digits, symbols, whitespace, common
+    breached passwords (`mreCommonPasswords`), and user `identity` tokens (such
+    as name or email).
+  - `MREPasswordChecklist` renders live requirement rows beneath
+    `MREPasswordField` and `MREPasswordFormField` when `showChecklist: true`.
+  - `isNewPassword` switches autofill to `AutofillHints.newPassword`, and
+    `confirmOf` + `MREPasswordValidators` validate password confirmation fields.
+- **General-purpose validators & OS autofill presets across all fields.**
+  - `MREValidators` (`required`, `email`, `url`, `minLength`, `maxLength`,
+    `length`, `pattern`, `match`, `all`) and localizable `MREValidationStrings`
+    (wired into `MREFieldsStrings.validation`), plus slim entrypoint
+    `package:mre_fields/validation.dart`.
+  - `MREAutofillKind` (`email`, `username`, `newUsername`, `name`, `givenName`,
+    `familyName`, `organization`, `streetAddress`, `city`, `region`,
+    `countryName`, `postalCode`, `url`, `creditCardNumber`) on `MRETextField`
+    and `MRETextFormField`, `MREAutofillScope`, and `mreFinishAutofill`.
+  - Default platform autofill hints on `MREPhoneField` / `MREPhoneFormField`
+    (`telephoneNumberNational` + `telephoneNumber`) and `MREAmountField` /
+    `MREAmountFormField` (`transactionAmount`).
+- **Animated demos & example showcase.** Recorded `doc/images/amount-field.gif`,
+  `otp-field.gif`, `password-field.gif` (with live strength checklist), and
+  refreshed `phone-field.gif`, plus interactive `AmountSection`, `OtpSection`,
+  and `PasswordSection` in `example/`.
 
 ## [0.5.0] - 2026-12-01
 

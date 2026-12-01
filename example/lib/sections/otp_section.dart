@@ -1,7 +1,41 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mre_fields/mre_fields.dart';
 
 import 'section_card.dart';
+
+class _DemoSmsReader implements MRESmsOtpReader {
+  Completer<String?>? _pending;
+
+  void deliverSms(String body) {
+    final pending = _pending;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete(body);
+    }
+  }
+
+  @override
+  Future<String?> listenForCode({
+    required int length,
+    MREOtpMode mode = MREOtpMode.digitsOnly,
+    String? senderPhoneNumber,
+  }) async {
+    _pending = Completer<String?>();
+    final sms = await _pending!.future;
+    if (sms == null) return null;
+    return mreExtractOtpFromSms(sms, length: length, mode: mode);
+  }
+
+  @override
+  Future<void> cancel() async {
+    final pending = _pending;
+    if (pending != null && !pending.isCompleted) {
+      pending.complete(null);
+    }
+    _pending = null;
+  }
+}
 
 /// Interactive demo section for `MREOtpFormField`.
 class OtpSection extends StatefulWidget {
@@ -14,7 +48,8 @@ class OtpSection extends StatefulWidget {
 
 class _OtpSectionState extends State<OtpSection> {
   final _controller = TextEditingController();
-  String _status = 'Waiting for 6 digits';
+  final _smsReader = _DemoSmsReader();
+  String _status = 'Waiting for 6 digits (or incoming SMS)';
 
   @override
   void dispose() {
@@ -27,14 +62,15 @@ class _OtpSectionState extends State<OtpSection> {
     return SectionCard(
       title: 'Verification code',
       subtitle:
-          'Segmented cells backed by one input for SMS autofill and full-code paste. '
-          'Cells stay left-to-right even in Arabic.',
+          'Android SMS User Consent ("Allow" sheet, zero READ_SMS permission), '
+          'WebOTP, and keyboard oneTimeCode autofill. Always left-to-right.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
           MREOtpFormField(
             controller: _controller,
+            smsReader: _smsReader,
             labelText: '6-digit code',
             length: 6,
             onChanged: (code) => setState(() {
@@ -47,6 +83,17 @@ class _OtpSectionState extends State<OtpSection> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              ActionChip(
+                label: const Text('Simulate SMS Allow (849201)'),
+                onPressed: () {
+                  _controller.clear();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    _smsReader.deliverSms(
+                      'Your verification code is 849201. Do not share it.',
+                    );
+                  });
+                },
+              ),
               ActionChip(
                 label: const Text('Paste ١٢٣ - ٤٥٦'),
                 onPressed: () => _controller.text = '123456',

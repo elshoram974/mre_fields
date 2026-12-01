@@ -3,8 +3,16 @@ import 'package:mre_fields/mre_fields.dart';
 
 import 'demo_frame.dart';
 
-/// Password masking, visibility toggle and minimum-length validation. Recorded
-/// for `doc/images/password-field.gif`.
+const _demoRules = MREPasswordRules(
+  minLength: 8,
+  requireUppercase: true,
+  requireLowercase: true,
+  requireDigit: true,
+  requireSymbol: true,
+);
+
+/// Password creation checklist, masking, and visibility toggle. Recorded for
+/// `doc/images/password-field.gif`.
 class PasswordDemo extends StatefulWidget {
   /// Creates the demo page.
   const PasswordDemo({super.key});
@@ -21,18 +29,21 @@ class _PasswordDemoState extends State<PasswordDemo> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final valid = _password.length >= 8;
+    final errors = _demoRules.check(_password);
+    final valid = errors.isEmpty;
 
     return DemoFrame(
       title: 'Password field',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
+        spacing: 14,
         children: [
           MREPasswordFormField(
-            labelText: 'MREPasswordFormField',
-            hintText: 'At least 8 characters',
-            minLength: 8,
+            labelText: 'Create password',
+            hintText: 'Upper, lower, digit & symbol',
+            isNewPassword: true,
+            rules: _demoRules,
+            showChecklist: true,
             required: false,
             showClearButton: true,
             onChanged: (value) => setState(() => _password = value),
@@ -40,32 +51,27 @@ class _PasswordDemoState extends State<PasswordDemo> {
                 setState(() => _obscured = obscured),
           ),
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color:
                   (valid ? scheme.primaryContainer : scheme.secondaryContainer)
                       .withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 4,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Display mode: ${_obscured ? 'obscured (•)' : 'visible'}',
-                  style: text.bodyMedium,
-                ),
-                Text(
-                  'Length: ${_password.length} / 8 minimum',
-                  style: text.bodyMedium,
-                ),
-                Text(
                   valid
-                      ? 'Valid password'
+                      ? 'Strong password ready'
                       : _password.isEmpty
-                      ? 'Status: nothing typed yet'
-                      : 'Status: passwordTooShort',
+                      ? 'Waiting for password'
+                      : '${errors.length} rule(s) remaining',
                   style: text.labelLarge,
+                ),
+                Text(
+                  _obscured ? 'Obscured (•)' : 'Visible',
+                  style: text.bodySmall,
                 ),
               ],
             ),

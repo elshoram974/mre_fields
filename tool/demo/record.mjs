@@ -165,6 +165,7 @@ if (scenario === 'text') {
   await sleep(500);
   await snap(1900);
 } else if (scenario === 'password') {
+  CLIP = { x: 64, y: 20, width: 512, height: 420 };
   const FIELD = [260, 136], TOGGLE = [491, 136];
 
   await snap(1000);
@@ -172,9 +173,11 @@ if (scenario === 'text') {
   await away();
   await snap(400);
   await type('pass', 115);
+  frames[frames.length - 1].ms = 1100;
+  await type('Word', 110);
+  frames[frames.length - 1].ms = 1000;
+  await type('26!', 115);
   frames[frames.length - 1].ms = 1300;
-  await type('word2026!', 100);
-  frames[frames.length - 1].ms = 1200;
 
   await click(...TOGGLE);
   await away();
