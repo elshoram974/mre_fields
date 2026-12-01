@@ -1,47 +1,86 @@
 # Changelog
 
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## [0.5.0] - 2026-12-01
 
 ### Added
-- **Phone enhancements.** `MREPhoneType` and `MREPhoneError.typeNotAllowed` to
-  restrict accepted lines (for example `{MREPhoneType.mobile}`),
-  `MREPhoneNumber.types`, `MREPhoneNumber.nsnFormatted`,
-  `MRECountry.exampleNumber`, `MREPhoneAsYouTypeFormatter`, and
-  `useCountryExampleHint` / `formatAsYouType` / `allowedTypes` on
-  `MREPhoneField` and `MREPhoneFormField`.
-- **Amount fields.** `MREAmountField`, `MREAmountFormField`,
-  `MREAmountController`, `MREAmountValue` (with exact `BigInt` `minorUnits`),
-  `MREAmountError`, `MREAmountInputFormatter` and `MREAmountValidators` with
-  live thousands grouping, Arabic-Indic/Persian digits, and LTR digit order.
-- **OTP verification fields.** `MREOtpField`, `MREOtpFormField`, `MREOtpMode`,
-  `MREOtpInputFormatter` and `mreNormalizeOtpInput` with `AutofillHints.oneTimeCode`,
-  full-code paste, always-LTR cells inside RTL layouts, and responsive cell
-  sizing.
+- **Amount and currency fields.** `MREAmountField` and `MREAmountFormField`
+  format numeric and monetary input live with thousands grouping, configurable
+  `decimalDigits` (`0` for integers, `2` for cents/piastres, `3` for KWD/BHD/JOD),
+  Arabic-Indic (`٠-٩`) and Persian (`۰-۹`) digit normalization, currency
+  prefix/suffix slots, and always-LTR digit order inside both LTR and RTL
+  interfaces.
+  - `MREAmountValue.parse` validates input without a widget, reports structured
+    `MREAmountError` reasons (`empty`, `invalid`, `negativeNotAllowed`,
+    `zeroNotAllowed`, `belowMinimum`, `aboveMaximum`, `tooManyDecimals`), and
+    computes exact `BigInt` `minorUnits` without floating-point rounding drift.
+  - `MREAmountController`, `MREAmountInputFormatter`, `MREAmountValidators`,
+    `MREAmountErrorText`, `mreNormalizeAmountInput`, `mreNormalizeAmountStrict`
+    and `mreFormatNormalizedAmount` work standalone in custom fields.
+- **OTP and PIN verification fields.** `MREOtpField` and `MREOtpFormField`
+  render segmented verification cells backed by a single input so platform SMS
+  autofill (`AutofillHints.oneTimeCode`), full-code paste, Arabic/Persian digits,
+  and keyboard navigation work reliably. Cells always lay out left to right even
+  inside RTL layouts and shrink automatically on narrow screens. Includes
+  `MREOtpMode` (`digitsOnly`, `alphanumeric`), `MREOtpInputFormatter` and
+  `mreNormalizeOtpInput`.
 - **Password fields.** `MREPasswordField`, `MREPasswordFormField` and
-  `MREPasswordVisibilityButton` with visibility toggling, LTR direction lock,
-  and live hardware Caps Lock warnings.
-- **Text & attachment enhancements.** `MREDebouncer` and `onChangedDebounced` /
-  `debounceDuration` on `MRETextField` and `MRETextFormField`; `ArrowUp` /
-  `ArrowDown` / `Enter` / `Escape` keyboard navigation for `MRESuggestionBar`;
-  and image drag-and-drop (`MREImagePasteBehavior.enableDrop`) across platforms.
-- **Slim sub-exports.** `package:mre_fields/direction.dart`, `text.dart`,
+  `MREPasswordVisibilityButton` provide built-in show/hide toggling alongside
+  the clear button, left-to-right direction lock inside RTL apps, `minLength`
+  validation, and live hardware Caps Lock warnings on desktop and web.
+- **Phone hints, live grouping and line-type filtering.**
+  - `useCountryExampleHint` on `MREPhoneField` and `MREPhoneFormField` shows an
+    example number for the selected country when `hintText` is omitted, and
+    `MRECountry.exampleNumber` exposes the same data in code.
+  - `formatAsYouType` and standalone `MREPhoneAsYouTypeFormatter` group national
+    digits as the user types while keeping cursor position stable across
+    insertions and separator backspaces.
+  - `MREPhoneType`, `allowedTypes` and `MREPhoneError.typeNotAllowed` restrict
+    accepted lines (such as `{MREPhoneType.mobile}`) across `MREPhoneField`,
+    `MREPhoneFormField`, `MREPhoneController`, `MREPhoneNumber.parse`,
+    `MREPhoneNumber.national` and `MREPhoneValidators.valid`.
+  - `MREPhoneNumber.types` reports all matched line types, and
+    `MREPhoneNumber.nsnFormatted` formats the national significant number
+    without the national prefix.
+- **Text field debouncing, keyboard suggestions and image drop.**
+  - `MREDebouncer` plus `onChangedDebounced` and `debounceDuration` on
+    `MRETextField` and `MRETextFormField` coalesce rapid edits and cancel
+    pending timers automatically on dispose or lock.
+  - `ArrowUp` / `ArrowDown`, `Enter` and `Escape` navigate, select and dismiss
+    `MRESuggestionBar` items (`highlightedIndex`).
+  - `MREImagePasteScope` and `MREImagePasteBehavior` (`enableDrop: true` by
+    default) accept dragged `MREPastedImage`s, raw image `Uint8List` payloads,
+    and browser image files on the web through the same validation and limit
+    rules as paste.
+  - `obscuringCharacter` pass-through on `MRETextField` and `MRETextFormField`.
+- **Localizable messages on `MREFieldsStrings`.** Added `phoneTypeNotAllowed`,
+  `amountEmpty`, `amountInvalid`, `amountNegativeNotAllowed`,
+  `amountZeroNotAllowed`, `amountBelowMinimum`, `amountAboveMaximum`,
+  `amountTooManyDecimals`, `otpEmpty`, `otpIncomplete`, `showPasswordTooltip`,
+  `hidePasswordTooltip`, `capsLockActive`, `passwordEmpty` and
+  `passwordTooShort`.
+- **Slim sub-exports.** Added `package:mre_fields/direction.dart`, `text.dart`,
   `phone.dart`, `amount.dart`, `otp.dart` and `password.dart` so apps can import
-  only the slice they use without pulling phone/country metadata into text-only
-  bundles.
+  only the slice they need without bundling unrelated widgets or country
+  metadata.
 
 ## [0.4.2] - 2026-12-01
 
 ### Changed
-- `MREPhoneNumber.national` now includes the country's national prefix when it
-  has one (`010 12345678` for Egypt), matching `libphonenumber` and
-  `phone_numbers_parser` 9.2. `MREPhoneNumber.nationalNumber` remains the raw
-  digits without the prefix (`1012345678`).
+- `MREPhoneNumber.national` now includes each country's national prefix where
+  `libphonenumber` defines one (for example `010 12345678` in Egypt,
+  `06 11 22 33 44` in France, or `202-555-0119` in the United States where none
+  applies), matching `phone_numbers_parser` 9.2 across all 245 regions.
+  `MREPhoneNumber.nationalNumber` remains the raw digits without the prefix.
 
 ### Fixed
-- Update `phone_numbers_parser` to `^9.2.4` and `pasteboard` to `^0.6.2`, and
-  replace the deprecated `PhoneNumber.formatNsn` calls with
-  `PhoneNumber.format`, fixing `flutter analyze` in CI and restoring full
-  pub.dev static analysis points.
+- Update `phone_numbers_parser` to 9.2.4 and `pasteboard` to 0.6.2, and replace
+  the deprecated `PhoneNumber.formatNsn` calls with `PhoneNumber.format`, fixing
+  `flutter analyze` in CI and restoring full pub.dev static analysis points.
 
 ## [0.4.1] - 2026-11-24
 
@@ -130,14 +169,6 @@
 - Phone form keys now use `FormFieldState<MREPhoneNumber>`.
 - Custom `MREImagePasteScope` builders place `hooks.attachments` themselves;
   the scope no longer appends a strip below the input.
-
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [Unreleased]
 
 ## [0.2.0] - 2026-10-01
 
