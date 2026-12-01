@@ -22,6 +22,7 @@ const syncedFiles = <String, String?>{
   'doc/attachments.md': 'attachments',
   'doc/functions.md': 'functions',
   'doc/phone.md': 'phone',
+  'doc/amount.md': 'amount',
   'README.md': null,
   'example/example.md': null,
 };

@@ -32,6 +32,13 @@ class MREFieldsStrings {
     this.phoneCountryNotAllowed = 'Numbers from this country are not accepted',
     this.phoneMissingCountry = 'Choose a country',
     this.phoneTypeNotAllowed = 'This phone number type is not accepted',
+    this.amountEmpty = 'Enter an amount',
+    this.amountInvalid = 'Enter a valid amount',
+    this.amountNegativeNotAllowed = 'Negative amounts are not allowed',
+    this.amountZeroNotAllowed = 'Amount must be greater than zero',
+    this.amountBelowMinimum = 'Amount is below the minimum',
+    this.amountAboveMaximum = 'Amount exceeds the maximum',
+    this.amountTooManyDecimals = 'Too many decimal places',
   });
 
   /// Tooltip and semantics label of the clear button.
@@ -86,6 +93,27 @@ class MREFieldsStrings {
   /// accepted number types.
   final String phoneTypeNotAllowed;
 
+  /// Error when no amount was entered.
+  final String amountEmpty;
+
+  /// Error when the entered text is not a valid amount.
+  final String amountInvalid;
+
+  /// Error when a negative amount was entered and `allowNegative` is false.
+  final String amountNegativeNotAllowed;
+
+  /// Error when `0` was entered and `allowZero` is false.
+  final String amountZeroNotAllowed;
+
+  /// Error when the amount is less than `min`.
+  final String amountBelowMinimum;
+
+  /// Error when the amount is greater than `max`.
+  final String amountAboveMaximum;
+
+  /// Error when the amount has more fractional digits than `decimalDigits`.
+  final String amountTooManyDecimals;
+
   /// Returns a copy with the given values replaced.
   MREFieldsStrings copyWith({
     String? clearTooltip,
@@ -105,6 +133,13 @@ class MREFieldsStrings {
     String? phoneCountryNotAllowed,
     String? phoneMissingCountry,
     String? phoneTypeNotAllowed,
+    String? amountEmpty,
+    String? amountInvalid,
+    String? amountNegativeNotAllowed,
+    String? amountZeroNotAllowed,
+    String? amountBelowMinimum,
+    String? amountAboveMaximum,
+    String? amountTooManyDecimals,
   }) {
     return MREFieldsStrings(
       clearTooltip: clearTooltip ?? this.clearTooltip,
@@ -125,6 +160,15 @@ class MREFieldsStrings {
           phoneCountryNotAllowed ?? this.phoneCountryNotAllowed,
       phoneMissingCountry: phoneMissingCountry ?? this.phoneMissingCountry,
       phoneTypeNotAllowed: phoneTypeNotAllowed ?? this.phoneTypeNotAllowed,
+      amountEmpty: amountEmpty ?? this.amountEmpty,
+      amountInvalid: amountInvalid ?? this.amountInvalid,
+      amountNegativeNotAllowed:
+          amountNegativeNotAllowed ?? this.amountNegativeNotAllowed,
+      amountZeroNotAllowed: amountZeroNotAllowed ?? this.amountZeroNotAllowed,
+      amountBelowMinimum: amountBelowMinimum ?? this.amountBelowMinimum,
+      amountAboveMaximum: amountAboveMaximum ?? this.amountAboveMaximum,
+      amountTooManyDecimals:
+          amountTooManyDecimals ?? this.amountTooManyDecimals,
     );
   }
 
@@ -147,11 +191,18 @@ class MREFieldsStrings {
         other.phoneUnknownCountry == phoneUnknownCountry &&
         other.phoneCountryNotAllowed == phoneCountryNotAllowed &&
         other.phoneMissingCountry == phoneMissingCountry &&
-        other.phoneTypeNotAllowed == phoneTypeNotAllowed;
+        other.phoneTypeNotAllowed == phoneTypeNotAllowed &&
+        other.amountEmpty == amountEmpty &&
+        other.amountInvalid == amountInvalid &&
+        other.amountNegativeNotAllowed == amountNegativeNotAllowed &&
+        other.amountZeroNotAllowed == amountZeroNotAllowed &&
+        other.amountBelowMinimum == amountBelowMinimum &&
+        other.amountAboveMaximum == amountAboveMaximum &&
+        other.amountTooManyDecimals == amountTooManyDecimals;
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     clearTooltip,
     countryPickerTitle,
     countrySearchHint,
@@ -169,5 +220,12 @@ class MREFieldsStrings {
     phoneCountryNotAllowed,
     phoneMissingCountry,
     phoneTypeNotAllowed,
-  );
+    amountEmpty,
+    amountInvalid,
+    amountNegativeNotAllowed,
+    amountZeroNotAllowed,
+    amountBelowMinimum,
+    amountAboveMaximum,
+    amountTooManyDecimals,
+  ]);
 }

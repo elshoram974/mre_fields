@@ -41,6 +41,16 @@ const _allowed = <String, Set<String>>{
     'theme',
     'internal',
   },
+  'amount/model': {'amount/model'},
+  'amount/validation': {'amount/validation', 'amount/model', 'theme'},
+  'amount/field': {
+    'amount/field',
+    'amount/model',
+    'amount/validation',
+    'text/field',
+    'theme',
+    'internal',
+  },
 };
 
 /// Most lines of code (no blanks, no comments) in one file.

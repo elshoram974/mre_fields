@@ -23,6 +23,8 @@
 ///    behaviours, limits, where images come from.
 ///  * [Phone](https://github.com/elshoram974/mre_fields/blob/main/doc/phone.md):
 ///    `MREPhoneField`, country selection, validation for every country.
+///  * [Amount](https://github.com/elshoram974/mre_fields/blob/main/doc/amount.md):
+///    `MREAmountField`, live thousands grouping, exact minor units.
 ///  * [Functions](https://github.com/elshoram974/mre_fields/blob/main/doc/functions.md):
 ///    every rule without a widget.
 ///
@@ -39,12 +41,21 @@
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
 ///    [MRECountryPickerBody], [MREPhoneInputFormatter],
 ///    [MREPhoneAsYouTypeFormatter], [mreFoldSearchText].
+///  * **Amount**: [MREAmountField], [MREAmountFormField], [MREAmountController],
+///    [MREAmountValue], [MREAmountError], [MREAmountInputFormatter],
+///    [MREAmountValidators], [MREAmountErrorText], [mreNormalizeAmountInput].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
 ///    [MREImagePasteScope], [MREClipboardImageReader].
 library;
 
+export 'src/amount/field/mre_amount_controller.dart';
+export 'src/amount/field/mre_amount_field.dart';
+export 'src/amount/field/mre_amount_form_field.dart';
+export 'src/amount/model/mre_amount_formatter.dart';
+export 'src/amount/model/mre_amount_value.dart';
+export 'src/amount/validation/mre_amount_validators.dart';
 export 'src/attachments/ui/mre_attachment_strip.dart';
 export 'src/attachments/model/mre_attachments_controller.dart';
 export 'src/attachments/paste/mre_clipboard_image_reader.dart';

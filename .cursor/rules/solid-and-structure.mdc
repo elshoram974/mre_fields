@@ -20,6 +20,7 @@ lib/src/
   attachments/paste/           behaviours, paste rules, platform hooks
   attachments/ui/              thumbnails and viewer
   phone/model|validation|picker|field   numbers, countries, picker, field
+  amount/model|validation|field         numeric/monetary values, formatter, field
   previews/                    previews only; nothing imports them
 ```
 
