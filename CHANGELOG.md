@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2026-12-01
+
+### Added
+- Recorded animated demos (`doc/images/amount-field.gif`, `otp-field.gif`,
+  `password-field.gif`, and refreshed `phone-field.gif` with live grouping and
+  country example hints) embedded across `README.md`, `doc/`, `example/example.md`
+  and pub.dev `screenshots:`.
+- Added interactive `AmountSection`, `OtpSection`, `PasswordSection` and web
+  recording demo pages (`?demo=amount|otp|password`) to the `example/` app.
+
 ## [0.5.0] - 2026-12-01
 
 ### Added

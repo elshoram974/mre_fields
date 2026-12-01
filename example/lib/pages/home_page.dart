@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../example_settings.dart';
+import '../sections/amount_section.dart';
 import '../sections/direction_section.dart';
 import '../sections/field_section.dart';
 import '../sections/image_paste_section.dart';
+import '../sections/otp_section.dart';
+import '../sections/password_section.dart';
 import '../sections/phone_section.dart';
 import '../sections/theme_section.dart';
 
@@ -47,6 +50,9 @@ class HomePage extends StatelessWidget {
                 const DirectionSection(),
                 const FieldSection(),
                 const PhoneSection(),
+                const AmountSection(),
+                const OtpSection(),
+                const PasswordSection(),
                 const ImagePasteSection(),
                 ThemeSection(settings: settings),
               ],

@@ -33,7 +33,7 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.5.0
+  mre_fields: ^0.5.1
 ```
 
 ```dart
@@ -93,7 +93,39 @@ final field = MREPhoneFormField(
 
 ![Typing, pasting and picking a phone number: the flag and dial code follow, and the number is checked](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/phone-field.gif)
 
-**4. Optional: let users paste images.**
+**4. Monetary amounts, OTP codes and passwords.**
+
+<!-- snippet: amount/basic -->
+```dart
+final field = MREAmountField(
+  labelText: 'Amount',
+  currencySuffix: ' EGP',
+  decimalDigits: 2,
+  showClearButton: true,
+);
+```
+
+![Typing grouped amounts, Arabic-Indic digits and checking bounds](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/amount-field.gif)
+
+<!-- snippet: otp/basic -->
+```dart
+final field = MREOtpField(
+  labelText: 'Verification code',
+  length: 6,
+  onCompleted: (code) => verifyCode(code),
+);
+```
+
+![Typing and pasting a six-digit verification code](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/otp-field.gif)
+
+<!-- snippet: password/basic -->
+```dart
+const field = MREPasswordField(labelText: 'Password', showClearButton: true);
+```
+
+![Toggling password visibility and checking minimum length](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
+
+**5. Optional: let users paste or drop images.**
 
 <!-- snippet: attachments/quick -->
 ```dart

@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import 'amount_demo.dart';
+import 'otp_demo.dart';
+import 'password_demo.dart';
 import 'paste_demo.dart';
 import 'phone_demo.dart';
 import 'text_demo.dart';
@@ -13,6 +16,9 @@ Widget? demoPageFromUrl() {
     'text' => const TextDemo(),
     'paste' => const PasteDemo(),
     'phone' => const PhoneDemo(),
+    'amount' => const AmountDemo(),
+    'otp' => const OtpDemo(),
+    'password' => const PasswordDemo(),
     _ => null,
   };
 }

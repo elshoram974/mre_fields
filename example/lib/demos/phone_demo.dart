@@ -28,6 +28,8 @@ class _PhoneDemoState extends State<PhoneDemo> {
           MREPhoneFormField(
             labelText: 'MREPhoneFormField',
             initialCountry: MRECountries.byIsoCode('EG'),
+            useCountryExampleHint: true,
+            formatAsYouType: true,
             showClearButton: true,
             required: false,
             onChanged: (number) => setState(() => _number = number),

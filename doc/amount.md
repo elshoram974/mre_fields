@@ -4,6 +4,8 @@
 live thousands grouping, configurable decimal places, Arabic-Indic and Persian
 digit conversion, and always-LTR digit order inside both LTR and RTL layouts.
 
+![Typing grouped amounts, Arabic-Indic digits and checking bounds](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/amount-field.gif)
+
 <!-- snippet: basic -->
 ```dart
 final field = MREAmountField(

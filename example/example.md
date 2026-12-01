@@ -197,7 +197,53 @@ const strings = MREFieldsStrings(
 );
 ```
 
-## 8. Paste images
+## 8. Amount, OTP and password fields
+
+![Typing grouped amounts, Arabic-Indic digits and checking bounds](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/amount-field.gif)
+
+<!-- snippet: amount/form -->
+```dart
+final form = Form(
+  key: formKey,
+  child: MREAmountFormField(
+    labelText: 'Transfer amount',
+    currencyPrefix: r'$',
+    allowZero: false,
+    min: 10,
+    max: 50000,
+  ),
+);
+```
+
+![Typing and pasting a six-digit verification code](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/otp-field.gif)
+
+<!-- snippet: otp/form -->
+```dart
+final form = Form(
+  key: formKey,
+  child: MREOtpFormField(
+    labelText: 'Enter 6-digit code',
+    length: 6,
+    onCompleted: verifyCode,
+  ),
+);
+```
+
+![Toggling password visibility and checking minimum length](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
+
+<!-- snippet: password/form -->
+```dart
+final form = Form(
+  key: formKey,
+  child: MREPasswordFormField(
+    labelText: 'Create password',
+    minLength: 8,
+    autofillHints: const [AutofillHints.newPassword],
+  ),
+);
+```
+
+## 9. Paste images
 
 ![Pasting three images into a field](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/image-paste.gif)
 
@@ -237,7 +283,7 @@ final field = MRETextField(
 // Later: controller.images, controller.removeAt(0), controller.clear().
 ```
 
-## 9. Translate the texts
+## 10. Translate the texts
 
 Every text a field shows is in `MREFieldsStrings`.
 
@@ -286,7 +332,7 @@ Widget localizedApp() {
 }
 ```
 
-## 10. Use the rules without a widget
+## 11. Use the rules without a widget
 
 <!-- snippet: functions/direction_functions -->
 ```dart

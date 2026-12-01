@@ -123,6 +123,68 @@ if (scenario === 'text') {
   await away();
   await sleep(600);
   await snap(1200);
+} else if (scenario === 'amount') {
+  const FIELD = [280, 136], CLEAR = [492, 136];
+  const clearField = async () => { await click(...CLEAR); await away(); await sleep(300); await snap(450); };
+
+  await snap(1000);
+  await click(...FIELD);
+  await snap(400);
+  await type('12500.75', 105);
+  frames[frames.length - 1].ms = 1600;
+  await clearField();
+
+  await type('١٢٥٠٫٥٠', 115);
+  frames[frames.length - 1].ms = 1700;
+  await clearField();
+
+  await type('5', 120);
+  frames[frames.length - 1].ms = 1700;
+} else if (scenario === 'otp') {
+  CLIP = { x: 64, y: 20, width: 512, height: 350 };
+  const CELL_1 = [152, 158];
+  const backspaceAll = async () => {
+    for (let i = 0; i < 6; i++) {
+      await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+      await sleep(70);
+    }
+    await sleep(250);
+    await snap(500);
+  };
+
+  await snap(1000);
+  await click(...CELL_1);
+  await away();
+  await snap(450);
+  await type('482910', 130);
+  frames[frames.length - 1].ms = 1700;
+
+  await backspaceAll();
+  await send('Input.insertText', { text: '١٢٣ - ٤٥٦' });
+  await sleep(500);
+  await snap(1900);
+} else if (scenario === 'password') {
+  const FIELD = [260, 136], TOGGLE = [491, 136];
+
+  await snap(1000);
+  await click(...FIELD);
+  await away();
+  await snap(400);
+  await type('pass', 115);
+  frames[frames.length - 1].ms = 1300;
+  await type('word2026!', 100);
+  frames[frames.length - 1].ms = 1200;
+
+  await click(...TOGGLE);
+  await away();
+  await sleep(450);
+  await snap(1800);
+
+  await click(...TOGGLE);
+  await away();
+  await sleep(450);
+  await snap(1300);
 }
 writeFileSync(`${outDir}/frames.json`, JSON.stringify(frames));
 console.log(scenario, 'frames', frames.length);

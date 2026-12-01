@@ -4,6 +4,8 @@
 visibility toggle button, left-to-right direction lock inside RTL interfaces,
 and live hardware Caps Lock warnings on desktop and web.
 
+![Toggling password visibility and checking minimum length](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
+
 <!-- snippet: basic -->
 ```dart
 const field = MREPasswordField(labelText: 'Password', showClearButton: true);

@@ -19,6 +19,9 @@ sleep 4
 node tool/demo/record.mjs text "http://localhost:$PORT/?demo=text"
 node tool/demo/record.mjs paste "http://localhost:$PORT/?demo=paste"
 node tool/demo/record.mjs phone "http://localhost:$PORT/?demo=phone"
+node tool/demo/record.mjs amount "http://localhost:$PORT/?demo=amount"
+node tool/demo/record.mjs otp "http://localhost:$PORT/?demo=otp"
+node tool/demo/record.mjs password "http://localhost:$PORT/?demo=password"
 python3 tool/demo/build_gifs.py
 
 pkill -f "http.server $PORT" || true

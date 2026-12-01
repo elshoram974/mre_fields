@@ -50,6 +50,13 @@ def build(scenario: str, out: str) -> None:
 
 
 if __name__ == "__main__":
-    outputs = {"text": "text-direction", "paste": "image-paste", "phone": "phone-field"}
+    outputs = {
+        "text": "text-direction",
+        "paste": "image-paste",
+        "phone": "phone-field",
+        "amount": "amount-field",
+        "otp": "otp-field",
+        "password": "password-field",
+    }
     for scenario in sys.argv[1:] or outputs:
         build(scenario, f"doc/images/{outputs[scenario]}.gif")

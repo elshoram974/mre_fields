@@ -6,6 +6,8 @@ paste, Arabic-Indic and Persian digits, and keyboard navigation work reliably.
 Cells always lay out left-to-right even inside RTL interfaces, and shrink
 automatically on narrow screens so they never overflow.
 
+![Typing and pasting a six-digit verification code](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/otp-field.gif)
+
 <!-- snippet: basic -->
 ```dart
 final field = MREOtpField(
