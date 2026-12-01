@@ -100,6 +100,7 @@ can show your own.
 | `unknownCountry` | The dial code after the plus belongs to no country |
 | `countryNotAllowed` | The number is from a country the selection does not accept |
 | `missingCountry` | A national number and no country to read it in |
+| `typeNotAllowed` | Valid for the country, but outside `allowedTypes` |
 
 <!-- snippet: error -->
 ```dart
@@ -227,6 +228,21 @@ final country = showMRECountryPicker(
 
 `MRECountryPickerBody` is the list without the sheet or dialog, if you want to
 put it in your own page.
+
+## Example hints, live grouping and line types
+
+Show the selected country's example number when empty, group digits as the user
+types, and restrict accepted lines to specific `MREPhoneType`s:
+
+<!-- snippet: as_you_type -->
+```dart
+final field = MREPhoneFormField(
+  labelText: 'Mobile number',
+  useCountryExampleHint: true,
+  formatAsYouType: true,
+  allowedTypes: const {MREPhoneType.mobile},
+);
+```
 
 ## How the numbers are checked
 

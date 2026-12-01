@@ -6,6 +6,8 @@ import 'mre_country.dart';
 import 'mre_country_parser_code.dart';
 import 'mre_country_selection.dart';
 import 'mre_phone_digits.dart';
+import 'mre_phone_type.dart';
+import 'mre_phone_type_bridge.dart';
 
 /// Why a phone number is not valid.
 ///
@@ -33,6 +35,10 @@ enum MREPhoneError {
 
   /// The number has no dial code and no country was chosen.
   missingCountry,
+
+  /// The number is valid for the country, but not one of the accepted
+  /// [MREPhoneType]s.
+  typeNotAllowed,
 }
 
 /// A phone number split into its country and national number.
@@ -72,11 +78,14 @@ final class MREPhoneNumber {
   /// its country. Any other number is read as a national number of
   /// [defaultCountry]. Digits in Arabic, Persian or full-width form, spaces,
   /// dashes and brackets are accepted. A number from a country that
-  /// [selection] does not accept gets [MREPhoneError.countryNotAllowed].
+  /// [selection] does not accept gets [MREPhoneError.countryNotAllowed]. When
+  /// [allowedTypes] is non-empty, a valid number outside those types gets
+  /// [MREPhoneError.typeNotAllowed].
   factory MREPhoneNumber.parse(
     String input, {
     MRECountry? defaultCountry,
     MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
   }) {
     var text = mreNormalizePhoneInput(input);
     if (text.startsWith('00')) {
@@ -94,6 +103,7 @@ final class MREPhoneNumber {
       international: international,
       country: defaultCountry,
       selection: selection,
+      allowedTypes: allowedTypes,
     );
   }
 
@@ -106,12 +116,14 @@ final class MREPhoneNumber {
     MRECountry country,
     String digits, {
     MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
   }) {
     return MREPhoneNumber._read(
       mreNormalizePhoneInput(digits).replaceAll('+', ''),
       international: false,
       country: country,
       selection: selection,
+      allowedTypes: allowedTypes,
     );
   }
 
@@ -120,6 +132,7 @@ final class MREPhoneNumber {
     required bool international,
     required MRECountry? country,
     required MRECountrySelection selection,
+    Set<MREPhoneType>? allowedTypes,
   }) {
     if (text.isEmpty || text == '+') {
       return MREPhoneNumber._(country: country, error: MREPhoneError.empty);
@@ -152,12 +165,21 @@ final class MREPhoneNumber {
       country: found,
       nationalNumber: parsed.nsn,
       parsed: parsed,
-      error: _errorOf(parsed, found, selection),
+      error: _errorOf(parsed, found, selection, allowedTypes),
     );
   }
 
   /// Whether the number is valid.
   bool get isValid => error == null;
+
+  /// Every [MREPhoneType] this number matches, or empty when invalid.
+  Set<MREPhoneType> get types {
+    final parsed = _parsed;
+    if (parsed == null || parsed.nsn.isEmpty) {
+      return const {};
+    }
+    return Set.unmodifiable(mreMatchedPhoneTypes(parsed));
+  }
 
   /// The number in international form without spaces, such as
   /// `+201012345678`, or null when the number is not valid.
@@ -173,6 +195,11 @@ final class MREPhoneNumber {
   String get national =>
       _parsed?.format(format: PhoneNumberFormat.national) ?? nationalNumber;
 
+  /// The national significant number grouped without the national prefix, such
+  /// as `10 12345678` next to `+20`. Falls back to the raw digits.
+  String get nsnFormatted =>
+      _parsed?.format(format: PhoneNumberFormat.nsn) ?? nationalNumber;
+
   /// The number with its dial code and the country's grouping, such as
   /// `+20 10 12345678`. Falls back to the raw digits.
   String get international {
@@ -187,6 +214,7 @@ final class MREPhoneNumber {
     PhoneNumber parsed,
     MRECountry? country,
     MRECountrySelection selection,
+    Set<MREPhoneType>? allowedTypes,
   ) {
     if (country != null && !selection.allows(country)) {
       return MREPhoneError.countryNotAllowed;
@@ -195,6 +223,14 @@ final class MREPhoneNumber {
       return MREPhoneError.empty;
     }
     if (parsed.isValid()) {
+      if (allowedTypes != null && allowedTypes.isNotEmpty) {
+        final matchesAllowed = allowedTypes.any(
+          (type) => parsed.isValid(type: mreParserPhoneType(type)),
+        );
+        if (!matchesAllowed) {
+          return MREPhoneError.typeNotAllowed;
+        }
+      }
       return null;
     }
 

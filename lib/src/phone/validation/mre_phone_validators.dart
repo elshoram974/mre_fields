@@ -4,6 +4,7 @@ import '../../theme/mre_fields_strings.dart';
 import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
 import '../model/mre_phone_number.dart';
+import '../model/mre_phone_type.dart';
 
 /// The text of a phone error, taken from [MREFieldsStrings].
 ///
@@ -19,6 +20,7 @@ extension MREPhoneErrorText on MREFieldsStrings {
       MREPhoneError.unknownCountry => phoneUnknownCountry,
       MREPhoneError.countryNotAllowed => phoneCountryNotAllowed,
       MREPhoneError.missingCountry => phoneMissingCountry,
+      MREPhoneError.typeNotAllowed => phoneTypeNotAllowed,
     };
   }
 }
@@ -33,10 +35,12 @@ abstract final class MREPhoneValidators {
   ///
   /// A number without a dial code is read as a number of [country]. The message
   /// comes from [errorText] when given, else from [strings], so every message
-  /// can be translated. With [required] false an empty value is accepted.
+  /// can be translated. With [required] false an empty value is accepted. When
+  /// [allowedTypes] is non-empty, only numbers matching one of those types pass.
   static FormFieldValidator<String> valid({
     MRECountry? country,
     MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
     bool required = true,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREPhoneError error)? errorText,
@@ -46,6 +50,7 @@ abstract final class MREPhoneValidators {
         value ?? '',
         defaultCountry: country,
         selection: selection,
+        allowedTypes: allowedTypes,
       );
       final error = number.error;
       if (error == null || (error == MREPhoneError.empty && !required)) {

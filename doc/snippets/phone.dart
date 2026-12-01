@@ -187,3 +187,17 @@ String messageFor(MREPhoneError error) {
 
   return message;
 }
+
+/// Live grouping, country example hint, and mobile-only validation.
+Widget formattedMobilePhone() {
+  // #region as_you_type
+  final field = MREPhoneFormField(
+    labelText: 'Mobile number',
+    useCountryExampleHint: true,
+    formatAsYouType: true,
+    allowedTypes: const {MREPhoneType.mobile},
+  );
+  // #endregion as_you_type
+
+  return field;
+}

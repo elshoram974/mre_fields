@@ -3,6 +3,8 @@ import 'package:phone_numbers_parser/metadata.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
 import 'mre_country_names.dart';
+import 'mre_phone_type.dart';
+import 'mre_phone_type_bridge.dart';
 
 /// A country or region with a phone dial code.
 ///
@@ -38,6 +40,16 @@ final class MRECountry {
       isoCode.codeUnits.map((unit) => 0x1F1E6 + unit - 0x41),
     );
   }
+
+  /// An example national number for this country and [type], or null when the
+  /// region carries none for that type.
+  ///
+  /// When [formatted] is true, returns the number with its spacing (`10 01234567`);
+  /// when false, returns the raw digits (`1001234567`).
+  String? exampleNumber({
+    MREPhoneType type = MREPhoneType.mobile,
+    bool formatted = true,
+  }) => mreCountryExampleForType(this, type: type, formatted: formatted);
 
   @override
   bool operator ==(Object other) {

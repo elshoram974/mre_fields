@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
 import '../../text/field/mre_text_field.dart';
+import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
+import '../model/mre_phone_as_you_type_formatter.dart';
 import '../model/mre_phone_digits.dart';
 import '../model/mre_phone_number.dart';
 import '../model/mre_phone_initial_country.dart';
+import '../model/mre_phone_type.dart';
+import '../model/mre_phone_type_bridge.dart';
 import '../picker/mre_country_picker.dart';
 import 'mre_dial_button.dart';
 import 'mre_phone_controller.dart';
@@ -63,6 +67,9 @@ class MREPhoneField extends StatefulWidget {
     this.pickerTitle,
     this.pickerSearchHint,
     this.pickerEmptyText,
+    this.useCountryExampleHint = false,
+    this.formatAsYouType = false,
+    this.allowedTypes,
     this.autofillHints = const [AutofillHints.telephoneNumberNational],
   });
 
@@ -145,6 +152,16 @@ class MREPhoneField extends StatefulWidget {
   /// Text of the picker when nothing matches.
   final String? pickerEmptyText;
 
+  /// Whether to show an example number of the selected country when [hintText]
+  /// is null. Follows [allowedTypes] and [formatAsYouType].
+  final bool useCountryExampleHint;
+
+  /// Whether to group national digits with spaces/punctuation while typing.
+  final bool formatAsYouType;
+
+  /// Phone number types accepted as valid, or null to accept every valid type.
+  final Set<MREPhoneType>? allowedTypes;
+
   /// Hints for the platform autofill service.
   final Iterable<String> autofillHints;
 
@@ -167,6 +184,7 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     _controller = MREOwned(widget.controller, MREPhoneController.new);
     _useSelection();
     _applyStart();
+    _phone.addListener(_onCountryNotified);
     _phone.text.addListener(_onTextChanged);
     _previousText = _phone.text.text;
   }
@@ -176,11 +194,13 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     super.didUpdateWidget(oldWidget);
 
     if (widget.controller != oldWidget.controller) {
+      _phone.removeListener(_onCountryNotified);
       _phone.text.removeListener(_onTextChanged);
       final old = _controller;
       _controller = MREOwned(widget.controller, MREPhoneController.new);
       _useSelection();
       _applyStart();
+      _phone.addListener(_onCountryNotified);
       _phone.text.addListener(_onTextChanged);
       _previousText = _phone.text.text;
       old.disposeAfterFrame();
@@ -191,10 +211,14 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
         _phone.country = _defaultCountry();
       }
     }
+    if (widget.formatAsYouType && !oldWidget.formatAsYouType) {
+      _reformatCurrentDigits();
+    }
   }
 
   @override
   void dispose() {
+    _phone.removeListener(_onCountryNotified);
     _phone.text.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
@@ -214,8 +238,41 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     }
     final initial = widget.initialValue;
     if (_controller.isCreated && initial != null) {
-      _phone.setNumber(initial, selection: widget.selection);
+      _phone.setNumber(
+        initial,
+        selection: widget.selection,
+        allowedTypes: widget.allowedTypes,
+      );
     }
+    if (widget.formatAsYouType) {
+      _reformatCurrentDigits();
+    }
+  }
+
+  void _onCountryNotified() {
+    if (!_converting && widget.formatAsYouType) {
+      _reformatCurrentDigits();
+    }
+  }
+
+  void _reformatCurrentDigits() {
+    final current = _phone.text.text;
+    if (current.isEmpty ||
+        current.startsWith('+') ||
+        current.startsWith('00')) {
+      return;
+    }
+    final formatted = mreFormatNationalDigits(_phone.country, current);
+    if (formatted == current) {
+      return;
+    }
+    _converting = true;
+    _phone.text.value = TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+    _previousText = formatted;
+    _converting = false;
   }
 
   /// The country a new field starts with: the parameter, the selection's
@@ -230,7 +287,8 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     );
   }
 
-  MREPhoneNumber _number() => _phone.number(widget.selection);
+  MREPhoneNumber _number() =>
+      _phone.number(widget.selection, widget.allowedTypes);
 
   void _onTextChanged() {
     if (_converting) {
@@ -267,13 +325,14 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     _converting = true;
     _phone.country = country;
     if (pasted || number.isValid) {
+      final target = widget.formatAsYouType
+          ? mreFormatNationalDigits(country, number.nationalNumber)
+          : number.nationalNumber;
       _phone.text.value = TextEditingValue(
-        text: number.nationalNumber,
-        selection: TextSelection.collapsed(
-          offset: number.nationalNumber.length,
-        ),
+        text: target,
+        selection: TextSelection.collapsed(offset: target.length),
       );
-      _previousText = number.nationalNumber;
+      _previousText = target;
     }
     _converting = false;
     if (changed) widget.onCountryChanged?.call(country);
@@ -305,16 +364,17 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     widget.onChanged?.call(_number());
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = MREFieldsTheme.of(context).strings;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-
+  Widget _buildField(
+    BuildContext context, {
+    required MREFieldsStrings strings,
+    required bool rtl,
+    required String? resolvedHint,
+  }) {
     return MRETextField(
       controller: _phone.text,
       focusNode: widget.focusNode,
       labelText: widget.labelText,
-      hintText: widget.hintText,
+      hintText: resolvedHint,
       helperText: widget.helperText,
       errorText: widget.errorText,
       decoration: widget.decoration,
@@ -333,7 +393,9 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
         },
       ),
       keyboardType: TextInputType.phone,
-      inputFormatters: const [MREPhoneInputFormatter()],
+      inputFormatters: widget.formatAsYouType
+          ? [MREPhoneAsYouTypeFormatter(countryResolver: () => _phone.country)]
+          : const [MREPhoneInputFormatter()],
       textDirection: TextDirection.ltr,
       textAlign: rtl ? TextAlign.right : TextAlign.left,
       autofillHints: widget.autofillHints,
@@ -346,6 +408,34 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
       borderRadius: widget.borderRadius,
       contentPadding: widget.contentPadding,
       showClearButton: widget.showClearButton,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = MREFieldsTheme.of(context).strings;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+
+    if (widget.hintText == null && widget.useCountryExampleHint) {
+      return ListenableBuilder(
+        listenable: _phone,
+        builder: (context, _) => _buildField(
+          context,
+          strings: strings,
+          rtl: rtl,
+          resolvedHint: mreCountryHintExample(
+            _phone.country,
+            allowedTypes: widget.allowedTypes,
+          ),
+        ),
+      );
+    }
+
+    return _buildField(
+      context,
+      strings: strings,
+      rtl: rtl,
+      resolvedHint: widget.hintText,
     );
   }
 }

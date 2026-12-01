@@ -7,6 +7,7 @@ import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
 import '../model/mre_phone_number.dart';
 import '../model/mre_phone_initial_country.dart';
+import '../model/mre_phone_type.dart';
 import '../validation/mre_phone_validators.dart';
 import '../../theme/mre_fields_strings.dart';
 import 'mre_phone_controller.dart';
@@ -50,6 +51,9 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     String? pickerTitle,
     String? pickerSearchHint,
     String? pickerEmptyText,
+    bool useCountryExampleHint = false,
+    bool formatAsYouType = false,
+    Set<MREPhoneType>? allowedTypes,
     Iterable<String> autofillHints = const [
       AutofillHints.telephoneNumberNational,
     ],
@@ -64,6 +68,7 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
       controller: controller,
       initialCountry: initialCountry,
       selection: selection,
+      allowedTypes: allowedTypes,
       onChanged: onChanged,
       initialText: initialValue,
       updateStrings: (value) => strings = value,
@@ -113,6 +118,9 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
           pickerTitle: pickerTitle,
           pickerSearchHint: pickerSearchHint,
           pickerEmptyText: pickerEmptyText,
+          useCountryExampleHint: useCountryExampleHint,
+          formatAsYouType: formatAsYouType,
+          allowedTypes: allowedTypes,
           autofillHints: autofillHints,
         );
       },
@@ -124,6 +132,7 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     required this.controller,
     required this.initialCountry,
     required this.selection,
+    required this.allowedTypes,
     required this.onChanged,
     required this._initialText,
     required this._updateStrings,
@@ -143,6 +152,9 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
 
   /// Allowed countries and fallback country.
   final MRECountrySelection selection;
+
+  /// Allowed phone number types, or null to allow every valid type.
+  final Set<MREPhoneType>? allowedTypes;
 
   /// Called when the user changes the number or country.
   final ValueChanged<MREPhoneNumber>? onChanged;
@@ -186,11 +198,15 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
       );
     }
     if (_controller.isCreated && _field._initialText != null) {
-      _phone.setNumber(_field._initialText!, selection: selection);
+      _phone.setNumber(
+        _field._initialText!,
+        selection: selection,
+        allowedTypes: _field.allowedTypes,
+      );
     }
     _startCountry = _phone.country;
     _startText = _phone.text.text;
-    setValue(_phone.number(selection));
+    setValue(_phone.number(selection, _field.allowedTypes));
     _phone.addListener(_sync);
     _phone.text.addListener(_sync);
   }
@@ -204,7 +220,7 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
       });
       return;
     }
-    final number = _phone.number(_field.selection);
+    final number = _phone.number(_field.selection, _field.allowedTypes);
     if (number != value) didChange(number);
   }
 
@@ -231,7 +247,7 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
     _phone.country = _startCountry;
     _phone.text.text = _startText;
     super.reset();
-    setValue(_phone.number(_field.selection));
+    setValue(_phone.number(_field.selection, _field.allowedTypes));
     _resetting = false;
   }
 

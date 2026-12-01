@@ -31,6 +31,7 @@ class MREFieldsStrings {
     this.phoneUnknownCountry = 'Unknown country code',
     this.phoneCountryNotAllowed = 'Numbers from this country are not accepted',
     this.phoneMissingCountry = 'Choose a country',
+    this.phoneTypeNotAllowed = 'This phone number type is not accepted',
   });
 
   /// Tooltip and semantics label of the clear button.
@@ -81,6 +82,10 @@ class MREFieldsStrings {
   /// Error when no country was chosen.
   final String phoneMissingCountry;
 
+  /// Error when the phone number is valid for the country, but not one of the
+  /// accepted number types.
+  final String phoneTypeNotAllowed;
+
   /// Returns a copy with the given values replaced.
   MREFieldsStrings copyWith({
     String? clearTooltip,
@@ -99,6 +104,7 @@ class MREFieldsStrings {
     String? phoneUnknownCountry,
     String? phoneCountryNotAllowed,
     String? phoneMissingCountry,
+    String? phoneTypeNotAllowed,
   }) {
     return MREFieldsStrings(
       clearTooltip: clearTooltip ?? this.clearTooltip,
@@ -118,6 +124,7 @@ class MREFieldsStrings {
       phoneCountryNotAllowed:
           phoneCountryNotAllowed ?? this.phoneCountryNotAllowed,
       phoneMissingCountry: phoneMissingCountry ?? this.phoneMissingCountry,
+      phoneTypeNotAllowed: phoneTypeNotAllowed ?? this.phoneTypeNotAllowed,
     );
   }
 
@@ -139,7 +146,8 @@ class MREFieldsStrings {
         other.phoneInvalid == phoneInvalid &&
         other.phoneUnknownCountry == phoneUnknownCountry &&
         other.phoneCountryNotAllowed == phoneCountryNotAllowed &&
-        other.phoneMissingCountry == phoneMissingCountry;
+        other.phoneMissingCountry == phoneMissingCountry &&
+        other.phoneTypeNotAllowed == phoneTypeNotAllowed;
   }
 
   @override
@@ -160,5 +168,6 @@ class MREFieldsStrings {
     phoneUnknownCountry,
     phoneCountryNotAllowed,
     phoneMissingCountry,
+    phoneTypeNotAllowed,
   );
 }

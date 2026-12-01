@@ -35,9 +35,10 @@
 ///  * **Fields**: [MRETextField], [MRETextFormField], [MRESuggestionBar], [MREFieldClearButton],
 ///    [MRESafeTextEditingController], [mreFilterSuggestions].
 ///  * **Phone**: [MREPhoneField], [MREPhoneFormField], [MREPhoneController], [MREPhoneNumber],
-///    [MREPhoneError], [MREPhoneValidators], [MRECountrySelection],
+///    [MREPhoneError], [MREPhoneType], [MREPhoneValidators], [MRECountrySelection],
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
-///    [MRECountryPickerBody], [MREPhoneInputFormatter], [mreFoldSearchText].
+///    [MRECountryPickerBody], [MREPhoneInputFormatter],
+///    [MREPhoneAsYouTypeFormatter], [mreFoldSearchText].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
@@ -56,8 +57,10 @@ export 'src/phone/field/mre_phone_field.dart';
 export 'src/phone/model/mre_country.dart';
 export 'src/phone/model/mre_country_search.dart';
 export 'src/phone/model/mre_country_selection.dart';
+export 'src/phone/model/mre_phone_as_you_type_formatter.dart';
 export 'src/phone/model/mre_phone_digits.dart';
 export 'src/phone/model/mre_phone_number.dart';
+export 'src/phone/model/mre_phone_type.dart';
 export 'src/phone/picker/mre_country_picker.dart';
 export 'src/phone/picker/mre_country_picker_body.dart';
 export 'src/phone/validation/mre_phone_validators.dart';

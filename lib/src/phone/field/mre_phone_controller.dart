@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../text/field/mre_safe_text_editing_controller.dart';
 import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
 import '../model/mre_phone_number.dart';
+import '../model/mre_phone_type.dart';
 
 /// Holds the country and the national number of an `MREPhoneField`.
 ///
@@ -29,6 +31,7 @@ class MREPhoneController extends ChangeNotifier {
   String? _cachedText;
   MRECountry? _cachedCountry;
   MRECountrySelection? _cachedSelection;
+  Set<MREPhoneType>? _cachedAllowedTypes;
   MREPhoneNumber? _cachedNumber;
 
   /// The chosen country, or null before one is chosen.
@@ -42,14 +45,16 @@ class MREPhoneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The number as it stands, checked against [selection].
+  /// The number as it stands, checked against [selection] and [allowedTypes].
   MREPhoneNumber number([
     MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
   ]) {
     final digits = text.text;
     if (_cachedText == digits &&
         _cachedCountry == _country &&
-        _cachedSelection == selection) {
+        _cachedSelection == selection &&
+        setEquals(_cachedAllowedTypes, allowedTypes)) {
       return _cachedNumber!;
     }
     final chosen = _country;
@@ -59,11 +64,18 @@ class MREPhoneController extends ChangeNotifier {
             digits,
             defaultCountry: chosen,
             selection: selection,
+            allowedTypes: allowedTypes,
           )
-        : MREPhoneNumber.national(chosen, digits, selection: selection);
+        : MREPhoneNumber.national(
+            chosen,
+            digits,
+            selection: selection,
+            allowedTypes: allowedTypes,
+          );
     _cachedText = digits;
     _cachedCountry = chosen;
     _cachedSelection = selection;
+    _cachedAllowedTypes = allowedTypes == null ? null : {...allowedTypes};
     return _cachedNumber = result;
   }
 
@@ -73,11 +85,13 @@ class MREPhoneController extends ChangeNotifier {
   void setNumber(
     String input, {
     MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
   }) {
     final parsed = MREPhoneNumber.parse(
       input,
       defaultCountry: _country,
       selection: selection,
+      allowedTypes: allowedTypes,
     );
     final found = parsed.country;
     if (found != null && parsed.error != MREPhoneError.unknownCountry) {
