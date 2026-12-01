@@ -1,0 +1,218 @@
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../internal/mre_owned.dart';
+import '../../text/field/mre_safe_text_editing_controller.dart';
+import '../../theme/mre_fields_strings.dart';
+import '../../theme/mre_fields_theme.dart';
+import 'mre_password_field.dart';
+
+/// A `FormField<String>` wrapping [MREPasswordField] with required and
+/// minimum-length validation, save, and reset.
+///
+/// {@example /doc/snippets/password.dart#form}
+///
+/// {@category Password}
+class MREPasswordFormField extends FormField<String> {
+  /// Creates a password form field.
+  factory MREPasswordFormField({
+    Key? key,
+    GlobalKey<FormFieldState<String>>? fieldKey,
+    TextEditingController? controller,
+    String? initialValue,
+    FocusNode? focusNode,
+    bool initiallyObscured = true,
+    bool showVisibilityToggle = true,
+    ValueChanged<bool>? onVisibilityChanged,
+    bool lockLtrDirection = true,
+    bool showCapsLockWarning = true,
+    String? capsLockWarningText,
+    String? showPasswordTooltip,
+    String? hidePasswordTooltip,
+    String obscuringCharacter = '•',
+    String? labelText,
+    String? hintText,
+    String? helperText,
+    String? errorText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+    InputDecoration? decoration,
+    ValueChanged<String>? onChanged,
+    VoidCallback? onEditingComplete,
+    ValueChanged<String>? onFieldSubmitted,
+    TextInputAction? textInputAction,
+    TextStyle? style,
+    TextAlign? textAlign,
+    double? borderRadius,
+    EdgeInsetsGeometry? contentPadding,
+    bool enabled = true,
+    bool readOnly = false,
+    bool autofocus = false,
+    bool showClearButton = false,
+    bool selectTextOnFocus = false,
+    Iterable<String>? autofillHints = const [AutofillHints.password],
+    bool required = true,
+    int? minLength,
+    FormFieldValidator<String>? validator,
+    FormFieldSetter<String>? onSaved,
+    VoidCallback? onReset,
+    AutovalidateMode autovalidateMode = AutovalidateMode.onUserInteraction,
+  }) {
+    var strings = const MREFieldsStrings();
+    return MREPasswordFormField._(
+      key: fieldKey ?? key,
+      controller: controller,
+      initialPassword: initialValue,
+      updateStrings: (value) => strings = value,
+      enabled: enabled,
+      validator: (text) {
+        final current = text ?? '';
+        if (validator != null) return validator(current);
+        if (current.isEmpty) {
+          return required ? strings.passwordEmpty : null;
+        }
+        if (minLength != null && current.length < minLength) {
+          return strings.passwordTooShort;
+        }
+        return null;
+      },
+      onSaved: onSaved,
+      onReset: onReset,
+      autovalidateMode: autovalidateMode,
+      builder: (field) {
+        final state = field as _MREPasswordFormFieldState;
+        return MREPasswordField(
+          controller: state._text,
+          focusNode: focusNode,
+          initiallyObscured: initiallyObscured,
+          showVisibilityToggle: showVisibilityToggle,
+          onVisibilityChanged: onVisibilityChanged,
+          lockLtrDirection: lockLtrDirection,
+          showCapsLockWarning: showCapsLockWarning,
+          capsLockWarningText: capsLockWarningText,
+          showPasswordTooltip: showPasswordTooltip,
+          hidePasswordTooltip: hidePasswordTooltip,
+          obscuringCharacter: obscuringCharacter,
+          labelText: labelText,
+          hintText: hintText,
+          helperText: helperText,
+          errorText: errorText ?? state.errorText,
+          prefixIcon: prefixIcon,
+          suffixIcon: suffixIcon,
+          decoration: decoration,
+          onChanged: (val) {
+            if (state._resetting) return;
+            state.didChange(val);
+            onChanged?.call(val);
+          },
+          onEditingComplete: onEditingComplete,
+          onFieldSubmitted: onFieldSubmitted,
+          textInputAction: textInputAction,
+          style: style,
+          textAlign: textAlign,
+          borderRadius: borderRadius,
+          contentPadding: contentPadding,
+          enabled: enabled,
+          readOnly: readOnly,
+          autofocus: autofocus,
+          showClearButton: showClearButton,
+          selectTextOnFocus: selectTextOnFocus,
+          autofillHints: autofillHints,
+        );
+      },
+    );
+  }
+
+  const MREPasswordFormField._({
+    super.key,
+    required this.controller,
+    required this._initialPassword,
+    required this._updateStrings,
+    required super.enabled,
+    required super.validator,
+    required super.onSaved,
+    required super.onReset,
+    required super.autovalidateMode,
+    required super.builder,
+  });
+
+  /// Optional external controller.
+  final TextEditingController? controller;
+
+  final String? _initialPassword;
+  final void Function(MREFieldsStrings) _updateStrings;
+
+  @override
+  FormFieldState<String> createState() => _MREPasswordFormFieldState();
+}
+
+class _MREPasswordFormFieldState extends FormFieldState<String> {
+  late MREOwned<TextEditingController> _controller;
+  late String _startText;
+  bool _resetting = false;
+
+  TextEditingController get _text => _controller.value;
+  MREPasswordFormField get _field => widget as MREPasswordFormField;
+
+  @override
+  void initState() {
+    super.initState();
+    _adopt();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _field._updateStrings(MREFieldsTheme.of(context).strings);
+  }
+
+  void _adopt() {
+    _controller = MREOwned(
+      _field.controller,
+      () => MRESafeTextEditingController(text: _field._initialPassword),
+    );
+    _startText = _text.text;
+    setValue(_text.text);
+    _text.addListener(_sync);
+  }
+
+  void _sync() {
+    if (_resetting) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_resetting) _sync();
+      });
+      return;
+    }
+    if (_text.text != value) didChange(_text.text);
+  }
+
+  @override
+  void didUpdateWidget(covariant MREPasswordFormField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _field._updateStrings(MREFieldsTheme.of(context).strings);
+    if (oldWidget.controller != _field.controller) {
+      _text.removeListener(_sync);
+      final old = _controller;
+      _adopt();
+      old.disposeAfterFrame();
+    }
+  }
+
+  @override
+  void reset() {
+    _resetting = true;
+    _text.text = _startText;
+    super.reset();
+    setValue(_startText);
+    _resetting = false;
+  }
+
+  @override
+  void dispose() {
+    _text.removeListener(_sync);
+    _controller.dispose();
+    super.dispose();
+  }
+}

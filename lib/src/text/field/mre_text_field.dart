@@ -78,6 +78,7 @@ class MRETextField extends StatefulWidget {
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.obscureText = false,
+    this.obscuringCharacter = '•',
     this.autofocus = false,
     this.enabled = true,
     this.readOnly = false,
@@ -197,6 +198,9 @@ class MRETextField extends StatefulWidget {
 
   /// Whether to hide the text, for passwords.
   final bool obscureText;
+
+  /// Character used to mask text when [obscureText] is true.
+  final String obscuringCharacter;
 
   /// Whether to take focus when first built.
   final bool autofocus;
@@ -401,7 +405,30 @@ class _MRETextFieldState extends State<MRETextField> {
   ) {
     final multiline = widget.maxLines == null || widget.maxLines! > 1;
 
-    final decoration = _decoration(theme, tokens, size, flags);
+    final decoration = buildMRETextFieldDecoration(
+      base: widget.decoration,
+      theme: theme,
+      tokens: tokens,
+      size: size,
+      showClear:
+          widget.showClearButton &&
+          flags.hasText &&
+          widget.enabled &&
+          !widget.readOnly,
+      onClear: _clear,
+      hintText: widget.hintText,
+      labelText: widget.labelText,
+      label: widget.label,
+      helperText: widget.helperText,
+      errorText: widget.errorText,
+      prefixIcon: widget.prefixIcon,
+      prefix: widget.prefix,
+      suffix: widget.suffix,
+      suffixIcon: widget.suffixIcon,
+      clearTooltip: widget.clearTooltip,
+      borderRadius: widget.borderRadius,
+      contentPadding: widget.contentPadding,
+    );
     final attachments = hooks.attachments;
     final field = TextField(
       controller: _text,
@@ -434,6 +461,7 @@ class _MRETextFieldState extends State<MRETextField> {
       autocorrect: widget.autocorrect,
       enableSuggestions: widget.enableSuggestions,
       obscureText: widget.obscureText,
+      obscuringCharacter: widget.obscuringCharacter,
       autofocus: widget.autofocus,
       enabled: widget.enabled,
       readOnly: widget.readOnly,
@@ -453,47 +481,6 @@ class _MRETextFieldState extends State<MRETextField> {
       attachments: attachments,
       expands: widget.expands,
       child: field,
-    );
-  }
-
-  InputDecoration _decoration(
-    ThemeData theme,
-    MREFieldsTheme tokens,
-    MREWindowSize size,
-    MRETextFieldFlags flags,
-  ) {
-    final base = widget.decoration ?? const InputDecoration();
-    final decoration = base.copyWith(
-      hintText: widget.hintText,
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      prefixIcon: widget.prefixIcon,
-      prefix: widget.prefix,
-      suffix: widget.suffix,
-      suffixIcon: _suffixIcon(tokens, flags),
-    );
-
-    return resolveMRETextFieldDecoration(
-      base: decoration,
-      theme: theme,
-      size: size,
-      borderRadius: widget.borderRadius,
-      contentPadding: widget.contentPadding,
-    );
-  }
-
-  Widget? _suffixIcon(MREFieldsTheme tokens, MRETextFieldFlags flags) {
-    return composeMRETextFieldSuffix(
-      suffixIcon: widget.suffixIcon,
-      showClear:
-          widget.showClearButton &&
-          flags.hasText &&
-          widget.enabled &&
-          !widget.readOnly,
-      onClear: _clear,
-      clearTooltip: widget.clearTooltip ?? tokens.strings.clearTooltip,
     );
   }
 }

@@ -27,6 +27,8 @@
 ///    `MREAmountField`, live thousands grouping, exact minor units.
 ///  * [OTP](https://github.com/elshoram974/mre_fields/blob/main/doc/otp.md):
 ///    `MREOtpField`, always-LTR verification cells, paste and SMS autofill.
+///  * [Password](https://github.com/elshoram974/mre_fields/blob/main/doc/password.md):
+///    `MREPasswordField`, visibility toggle, LTR lock and Caps Lock warning.
 ///  * [Functions](https://github.com/elshoram974/mre_fields/blob/main/doc/functions.md):
 ///    every rule without a widget.
 ///
@@ -48,6 +50,8 @@
 ///    [MREAmountValidators], [MREAmountErrorText], [mreNormalizeAmountInput].
 ///  * **OTP**: [MREOtpField], [MREOtpFormField], [MREOtpMode],
 ///    [MREOtpInputFormatter], [mreNormalizeOtpInput].
+///  * **Password**: [MREPasswordField], [MREPasswordFormField],
+///    [MREPasswordVisibilityButton].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
@@ -70,6 +74,9 @@ export 'src/attachments/model/mre_pasted_image.dart';
 export 'src/otp/field/mre_otp_field.dart';
 export 'src/otp/field/mre_otp_form_field.dart';
 export 'src/otp/model/mre_otp_digits.dart';
+export 'src/password/field/mre_password_field.dart';
+export 'src/password/field/mre_password_form_field.dart';
+export 'src/password/field/mre_password_visibility_button.dart';
 export 'src/phone/field/mre_phone_controller.dart';
 export 'src/phone/field/mre_phone_field.dart';
 export 'src/phone/model/mre_country.dart';

@@ -89,3 +89,51 @@ Widget? composeMRETextFieldSuffix({
   }
   return Row(mainAxisSize: MainAxisSize.min, children: [clear, suffixIcon]);
 }
+
+/// Assembles and resolves the complete [InputDecoration] for `MRETextField`.
+@internal
+InputDecoration buildMRETextFieldDecoration({
+  required InputDecoration? base,
+  required ThemeData theme,
+  required MREFieldsTheme tokens,
+  required MREWindowSize size,
+  required bool showClear,
+  required VoidCallback onClear,
+  String? hintText,
+  String? labelText,
+  Widget? label,
+  String? helperText,
+  String? errorText,
+  Widget? prefixIcon,
+  Widget? prefix,
+  Widget? suffix,
+  Widget? suffixIcon,
+  String? clearTooltip,
+  double? borderRadius,
+  EdgeInsetsGeometry? contentPadding,
+}) {
+  final effectiveSuffix = composeMRETextFieldSuffix(
+    suffixIcon: suffixIcon,
+    showClear: showClear,
+    onClear: onClear,
+    clearTooltip: clearTooltip ?? tokens.strings.clearTooltip,
+  );
+  final merged = (base ?? const InputDecoration()).copyWith(
+    hintText: hintText,
+    labelText: labelText,
+    label: label,
+    helperText: helperText,
+    errorText: errorText,
+    prefixIcon: prefixIcon,
+    prefix: prefix,
+    suffix: suffix,
+    suffixIcon: effectiveSuffix,
+  );
+  return resolveMRETextFieldDecoration(
+    base: merged,
+    theme: theme,
+    size: size,
+    borderRadius: borderRadius,
+    contentPadding: contentPadding,
+  );
+}

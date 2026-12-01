@@ -41,6 +41,11 @@ class MREFieldsStrings {
     this.amountTooManyDecimals = 'Too many decimal places',
     this.otpEmpty = 'Enter the verification code',
     this.otpIncomplete = 'Enter the full verification code',
+    this.showPasswordTooltip = 'Show password',
+    this.hidePasswordTooltip = 'Hide password',
+    this.capsLockActive = 'Caps Lock is on',
+    this.passwordEmpty = 'Enter a password',
+    this.passwordTooShort = 'Password is too short',
   });
 
   /// Tooltip and semantics label of the clear button.
@@ -122,6 +127,21 @@ class MREFieldsStrings {
   /// Error when fewer characters than the code length were entered.
   final String otpIncomplete;
 
+  /// Tooltip and screen-reader label of the "show password" button.
+  final String showPasswordTooltip;
+
+  /// Tooltip and screen-reader label of the "hide password" button.
+  final String hidePasswordTooltip;
+
+  /// Warning shown when hardware Caps Lock is active in a password field.
+  final String capsLockActive;
+
+  /// Error when no password was entered.
+  final String passwordEmpty;
+
+  /// Error when a password is shorter than `minLength`.
+  final String passwordTooShort;
+
   /// Returns a copy with the given values replaced.
   MREFieldsStrings copyWith({
     String? clearTooltip,
@@ -150,6 +170,11 @@ class MREFieldsStrings {
     String? amountTooManyDecimals,
     String? otpEmpty,
     String? otpIncomplete,
+    String? showPasswordTooltip,
+    String? hidePasswordTooltip,
+    String? capsLockActive,
+    String? passwordEmpty,
+    String? passwordTooShort,
   }) {
     return MREFieldsStrings(
       clearTooltip: clearTooltip ?? this.clearTooltip,
@@ -181,6 +206,11 @@ class MREFieldsStrings {
           amountTooManyDecimals ?? this.amountTooManyDecimals,
       otpEmpty: otpEmpty ?? this.otpEmpty,
       otpIncomplete: otpIncomplete ?? this.otpIncomplete,
+      showPasswordTooltip: showPasswordTooltip ?? this.showPasswordTooltip,
+      hidePasswordTooltip: hidePasswordTooltip ?? this.hidePasswordTooltip,
+      capsLockActive: capsLockActive ?? this.capsLockActive,
+      passwordEmpty: passwordEmpty ?? this.passwordEmpty,
+      passwordTooShort: passwordTooShort ?? this.passwordTooShort,
     );
   }
 
@@ -212,7 +242,12 @@ class MREFieldsStrings {
         other.amountAboveMaximum == amountAboveMaximum &&
         other.amountTooManyDecimals == amountTooManyDecimals &&
         other.otpEmpty == otpEmpty &&
-        other.otpIncomplete == otpIncomplete;
+        other.otpIncomplete == otpIncomplete &&
+        other.showPasswordTooltip == showPasswordTooltip &&
+        other.hidePasswordTooltip == hidePasswordTooltip &&
+        other.capsLockActive == capsLockActive &&
+        other.passwordEmpty == passwordEmpty &&
+        other.passwordTooShort == passwordTooShort;
   }
 
   @override
@@ -243,5 +278,10 @@ class MREFieldsStrings {
     amountTooManyDecimals,
     otpEmpty,
     otpIncomplete,
+    showPasswordTooltip,
+    hidePasswordTooltip,
+    capsLockActive,
+    passwordEmpty,
+    passwordTooShort,
   ]);
 }

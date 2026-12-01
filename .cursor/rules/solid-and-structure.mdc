@@ -22,6 +22,7 @@ lib/src/
   phone/model|validation|picker|field   numbers, countries, picker, field
   amount/model|validation|field         numeric/monetary values, formatter, field
   otp/model|field                       OTP/PIN digits, cells, field
+  password/field                        password field and visibility button
   previews/                    previews only; nothing imports them
 ```
 

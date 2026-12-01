@@ -24,6 +24,7 @@ const syncedFiles = <String, String?>{
   'doc/phone.md': 'phone',
   'doc/amount.md': 'amount',
   'doc/otp.md': 'otp',
+  'doc/password.md': 'password',
   'README.md': null,
   'example/example.md': null,
 };
