@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../internal/mre_owned.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_otp_digits.dart';
+import '../model/mre_sms_otp_reader.dart';
+import 'mre_otp_backing_input.dart';
 import 'mre_otp_cell.dart';
+import 'mre_otp_sms_session.dart';
 
 /// One-time code / PIN input with always-LTR cells, full-code paste,
 /// Arabic-Indic and Persian digit normalization, and OS SMS autofill.
@@ -39,6 +42,9 @@ class MREOtpField extends StatefulWidget {
     this.enabled = true,
     this.readOnly = false,
     this.autofocus = false,
+    this.enableSmsAutofill = true,
+    this.smsSenderPhoneNumber,
+    this.smsReader = const MREPlatformSmsOtpReader(),
     this.autofillHints = const [AutofillHints.oneTimeCode],
   }) : assert(length > 0, 'length must be positive.'),
        assert(
@@ -122,6 +128,16 @@ class MREOtpField extends StatefulWidget {
   /// Whether to request focus on mount.
   final bool autofocus;
 
+  /// Whether to listen for incoming SMS codes via Android's SMS User Consent
+  /// sheet ("Allow to read message and enter code?") and WebOTP on Web.
+  final bool enableSmsAutofill;
+
+  /// Optional sender address filter passed to Android SMS User Consent.
+  final String? smsSenderPhoneNumber;
+
+  /// SMS code reader used while [enableSmsAutofill] is true.
+  final MRESmsOtpReader smsReader;
+
   /// Autofill hints passed to the backing input.
   final Iterable<String>? autofillHints;
 
@@ -132,11 +148,15 @@ class MREOtpField extends StatefulWidget {
 class _MREOtpFieldState extends State<MREOtpField> {
   late MREOwned<TextEditingController> _controller;
   late MREOwned<FocusNode> _focusNode;
+  final MREOtpSmsSession _smsSession = MREOtpSmsSession();
   String _previousText = '';
   String? _lastCompleted;
 
   TextEditingController get _text => _controller.value;
   FocusNode get _focus => _focusNode.value;
+
+  bool get _canAutofillSms =>
+      widget.enableSmsAutofill && widget.enabled && !widget.readOnly;
 
   @override
   void initState() {
@@ -158,12 +178,14 @@ class _MREOtpFieldState extends State<MREOtpField> {
     }
     _text.addListener(_handleChanged);
     _focus.addListener(_handleFocus);
+    _syncSmsListener();
   }
 
   @override
   void didUpdateWidget(MREOtpField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
+      _smsSession.stop();
       _text.removeListener(_handleChanged);
       final old = _controller;
       _controller = MREOwned(widget.controller, TextEditingController.new);
@@ -178,10 +200,21 @@ class _MREOtpFieldState extends State<MREOtpField> {
       _focus.addListener(_handleFocus);
       oldFocus.disposeAfterFrame();
     }
+    if (oldWidget.enableSmsAutofill != widget.enableSmsAutofill ||
+        oldWidget.enabled != widget.enabled ||
+        oldWidget.readOnly != widget.readOnly ||
+        oldWidget.length != widget.length ||
+        oldWidget.mode != widget.mode ||
+        oldWidget.smsSenderPhoneNumber != widget.smsSenderPhoneNumber ||
+        oldWidget.smsReader != widget.smsReader ||
+        oldWidget.controller != widget.controller) {
+      _syncSmsListener();
+    }
   }
 
   @override
   void dispose() {
+    _smsSession.dispose();
     _text.removeListener(_handleChanged);
     _focus.removeListener(_handleFocus);
     _controller.dispose();
@@ -189,7 +222,39 @@ class _MREOtpFieldState extends State<MREOtpField> {
     super.dispose();
   }
 
+  void _syncSmsListener() {
+    _smsSession.sync(
+      active: _canAutofillSms && _text.text.length < widget.length,
+      reader: widget.smsReader,
+      length: widget.length,
+      mode: widget.mode,
+      senderPhoneNumber: widget.smsSenderPhoneNumber,
+      onCodeReceived: _applySmsCode,
+    );
+  }
+
+  void _applySmsCode(String rawCode) {
+    if (!mounted || !widget.enabled || widget.readOnly) {
+      return;
+    }
+    final normalized = mreNormalizeOtpInput(
+      rawCode,
+      length: widget.length,
+      mode: widget.mode,
+    );
+    if (normalized.isEmpty) {
+      return;
+    }
+    _text.value = TextEditingValue(
+      text: normalized,
+      selection: TextSelection.collapsed(offset: normalized.length),
+    );
+  }
+
   void _handleFocus() {
+    if (_focus.hasFocus && !_smsSession.isListening) {
+      _syncSmsListener();
+    }
     if (mounted) setState(() {});
   }
 
@@ -211,6 +276,7 @@ class _MREOtpFieldState extends State<MREOtpField> {
       return;
     }
     _previousText = current;
+    _syncSmsListener();
     widget.onChanged?.call(current);
     if (current.length == widget.length) {
       if (_lastCompleted != current) {
@@ -288,37 +354,20 @@ class _MREOtpFieldState extends State<MREOtpField> {
               return Stack(
                 alignment: Alignment.centerLeft,
                 children: [
-                  // Hidden backing TextField for keyboard, paste, and SMS autofill.
+                  // Hidden backing TextField for keyboard, paste, and OS SMS autofill.
                   Positioned.fill(
                     child: Opacity(
                       opacity: 0,
                       child: IgnorePointer(
-                        child: TextField(
+                        child: MREOtpBackingInput(
                           controller: _text,
                           focusNode: _focus,
+                          length: widget.length,
+                          mode: widget.mode,
                           enabled: widget.enabled,
                           readOnly: widget.readOnly,
                           autofocus: widget.autofocus,
-                          keyboardType: widget.mode == MREOtpMode.digitsOnly
-                              ? TextInputType.number
-                              : TextInputType.text,
-                          textDirection: TextDirection.ltr,
-                          autofillHints: widget.enabled && !widget.readOnly
-                              ? widget.autofillHints
-                              : null,
-                          enableSuggestions: false,
-                          autocorrect: false,
-                          showCursor: false,
-                          inputFormatters: [
-                            MREOtpInputFormatter(
-                              length: widget.length,
-                              mode: widget.mode,
-                            ),
-                          ],
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                          ),
+                          autofillHints: widget.autofillHints,
                         ),
                       ),
                     ),

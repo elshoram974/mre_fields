@@ -56,6 +56,7 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     Set<MREPhoneType>? allowedTypes,
     Iterable<String> autofillHints = const [
       AutofillHints.telephoneNumberNational,
+      AutofillHints.telephoneNumber,
     ],
     bool required = true,
     String? Function(MREPhoneNumber number)? validator,

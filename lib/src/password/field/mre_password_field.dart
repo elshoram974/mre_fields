@@ -55,7 +55,8 @@ class MREPasswordField extends StatefulWidget {
     this.autofocus = false,
     this.showClearButton = false,
     this.selectTextOnFocus = false,
-    this.autofillHints = const [AutofillHints.password],
+    this.isNewPassword = false,
+    this.autofillHints,
   }) : assert(
          obscuringCharacter.length == 1,
          'obscuringCharacter must be a single character.',
@@ -158,7 +159,12 @@ class MREPasswordField extends StatefulWidget {
   /// Whether focusing selects the whole password.
   final bool selectTextOnFocus;
 
-  /// Autofill hints (`[AutofillHints.password]` or `[AutofillHints.newPassword]`).
+  /// Whether the user is creating a new password (`AutofillHints.newPassword`)
+  /// rather than signing in (`AutofillHints.password`).
+  final bool isNewPassword;
+
+  /// Explicit autofill hints override. Defaults to `[AutofillHints.newPassword]`
+  /// when [isNewPassword] is true, and `[AutofillHints.password]` otherwise.
   final Iterable<String>? autofillHints;
 
   @override
@@ -295,7 +301,11 @@ class _MREPasswordFieldState extends State<MREPasswordField> {
               : null),
       autocorrect: false,
       enableSuggestions: false,
-      autofillHints: widget.autofillHints,
+      autofillHints:
+          widget.autofillHints ??
+          (widget.isNewPassword
+              ? const [AutofillHints.newPassword]
+              : const [AutofillHints.password]),
       textInputAction: widget.textInputAction,
       onChanged: widget.onChanged,
       onEditingComplete: widget.onEditingComplete,

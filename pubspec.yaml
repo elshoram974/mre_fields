@@ -1,6 +1,6 @@
 name: mre_fields
 description: "Flutter form fields that follow the language typed (auto RTL/LTR text and alignment), phone numbers validated for every country with a forgiving picker search, and image paste."
-version: 0.5.0
+version: 0.6.0
 repository: https://github.com/elshoram974/mre_fields
 issue_tracker: https://github.com/elshoram974/mre_fields/issues
 screenshots:
@@ -10,9 +10,9 @@ screenshots:
     path: doc/images/phone-field.gif
   - description: An amount field groups thousands live, normalizes Arabic-Indic digits, and computes exact integer minor units.
     path: doc/images/amount-field.gif
-  - description: Segmented verification cells accept typed and pasted multilingual codes in left-to-right order.
+  - description: Segmented verification cells accept typed, pasted, and SMS-autofilled multilingual codes in left-to-right order.
     path: doc/images/otp-field.gif
-  - description: A password field toggles visibility alongside a clear button and validates minimum length.
+  - description: A password field shows a live strength checklist, toggles visibility alongside clear, and checks Caps Lock.
     path: doc/images/password-field.gif
   - description: Pasted images appear inside the field, inside the input border, with open, remove and replace.
     path: doc/images/image-paste.gif
@@ -54,3 +54,19 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   path: ^1.9.1
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: net.mrecode.mre_fields
+        pluginClass: MREFieldsPlugin
+      ios:
+        dartPluginClass: MREFieldsDartPlugin
+      macos:
+        dartPluginClass: MREFieldsDartPlugin
+      windows:
+        dartPluginClass: MREFieldsDartPlugin
+      linux:
+        dartPluginClass: MREFieldsDartPlugin
+      web:

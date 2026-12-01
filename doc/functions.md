@@ -16,7 +16,10 @@ view model, a report, a validator or a test, with no widget on screen.
 | `MREAttachmentsController` | class | Holds, adds, removes and replaces images, and notifies |
 | `MREImagePasteBehavior` and its three subclasses | classes | The rules for limits and callbacks |
 | `MREClipboardImageReader` | interface | Reads the clipboard; fake it in tests |
-| `MREFieldsTheme`, `MREFieldsStrings`, `MREWindowSize` | classes | Tokens and texts; `windowSizeFor(width)` classifies a width |
+| `MREValidators` | class | Composable `required`, `email`, `url`, `minLength`, `maxLength`, `length`, `pattern`, `match`, `all` validators |
+| `MREPasswordRules` | class | Checks password length, character classes, whitespace, common passwords, and identity match |
+| `mreExtractOtpFromSms(message, length:, mode:)` | function | Extracts an OTP token from a full SMS body (ASCII, Arabic-Indic, Persian digits) |
+| `MREFieldsTheme`, `MREFieldsStrings`, `MREValidationStrings`, `MREWindowSize` | classes | Tokens and texts; `windowSizeFor(width)` classifies a width |
 
 ## Text direction
 

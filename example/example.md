@@ -229,16 +229,31 @@ final form = Form(
 );
 ```
 
-![Toggling password visibility and checking minimum length](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
+![Creating a strong password with live rule checklist and visibility toggle](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
 
-<!-- snippet: password/form -->
+<!-- snippet: password/rules -->
 ```dart
-final form = Form(
-  key: formKey,
-  child: MREPasswordFormField(
-    labelText: 'Create password',
-    minLength: 8,
-    autofillHints: const [AutofillHints.newPassword],
+final form = MREAutofillScope(
+  child: Form(
+    key: formKey,
+    child: Column(
+      children: [
+        MREPasswordFormField(
+          controller: passwordController,
+          labelText: 'Create password',
+          isNewPassword: true,
+          rules: MREPasswordRules.strong,
+          identity: [email],
+          showChecklist: true,
+        ),
+        const SizedBox(height: 12),
+        MREPasswordFormField(
+          labelText: 'Confirm password',
+          isNewPassword: true,
+          confirmOf: () => passwordController.text,
+        ),
+      ],
+    ),
   ),
 );
 ```

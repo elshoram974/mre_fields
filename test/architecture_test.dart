@@ -52,8 +52,25 @@ const _allowed = <String, Set<String>>{
     'internal',
   },
   'otp/model': {'otp/model'},
-  'otp/field': {'otp/field', 'otp/model', 'theme', 'internal'},
-  'password/field': {'password/field', 'text/field', 'theme', 'internal'},
+  'otp/validation': {'otp/validation', 'otp/model', 'theme'},
+  'otp/field': {
+    'otp/field',
+    'otp/model',
+    'otp/validation',
+    'theme',
+    'internal',
+  },
+  'password/model': {'password/model'},
+  'password/validation': {'password/validation', 'password/model', 'theme'},
+  'password/field': {
+    'password/field',
+    'password/model',
+    'password/validation',
+    'text/field',
+    'theme',
+    'internal',
+  },
+  'validation': {'validation', 'theme'},
 };
 
 /// Most lines of code (no blanks, no comments) in one file.
@@ -204,6 +221,7 @@ void main() {
           'lib/amount.dart',
           'lib/otp.dart',
           'lib/password.dart',
+          'lib/validation.dart',
         ];
         for (final sub in subBarrels) {
           final content = File(sub).readAsStringSync();
@@ -215,7 +233,9 @@ void main() {
           for (final target in subExports) {
             expect(exported, contains(target), reason: '$sub exports $target');
           }
-          if (sub == 'lib/direction.dart' || sub == 'lib/text.dart') {
+          if (sub == 'lib/direction.dart' ||
+              sub == 'lib/text.dart' ||
+              sub == 'lib/validation.dart') {
             expect(
               subExports.where((e) => e.contains('/phone/')),
               isEmpty,
@@ -225,35 +245,6 @@ void main() {
         }
       },
     );
-
-    test('slim sub-barrels export only public files and isolate phone data', () {
-      const subBarrels = [
-        'lib/direction.dart',
-        'lib/text.dart',
-        'lib/phone.dart',
-        'lib/amount.dart',
-        'lib/otp.dart',
-        'lib/password.dart',
-      ];
-      for (final sub in subBarrels) {
-        final content = File(sub).readAsStringSync();
-        final subExports = RegExp(r"export '([^']+)'")
-            .allMatches(content)
-            .map((m) => p.normalize(p.join('lib', m.group(1)!)))
-            .toList();
-        expect(subExports, isNotEmpty, reason: sub);
-        for (final target in subExports) {
-          expect(exported, contains(target), reason: '$sub exports $target');
-        }
-        if (sub == 'lib/direction.dart' || sub == 'lib/text.dart') {
-          expect(
-            subExports.where((e) => e.contains('/phone/')),
-            isEmpty,
-            reason: '$sub must not pull phone metadata',
-          );
-        }
-      }
-    });
   });
 
   test('every file stays under $_maxCodeLines lines of code', () {

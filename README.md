@@ -23,6 +23,13 @@ images**. Everything uses your own `ThemeData` and can be translated.
   favorites. The picker, the paste and the validation all follow the same list.
 - **Paste images into a field.** Keep them inside the input border with open, remove and
   replace, or hand them to your code.
+- **Zero-permission OTP SMS autofill.** Android's native Google Play Services
+  **SMS User Consent** *"Allow"* sheet (no `READ_SMS` permission needed), WebOTP
+  in browsers, and `AutofillHints.oneTimeCode` keyboard autofill on iOS and Android.
+- **Password creation rules & full form validation.** `MREPasswordRules.strong`,
+  live `MREPasswordChecklist`, `confirmOf` matching, `MREValidators` (`required`,
+  `email`, `url`, `length`, `pattern`, `match`, `all`), and `MREAutofillKind` /
+  `MREAutofillScope`.
 - **One theme, one place for texts.** Radius and padding for every field in one
   spot, every text and error message replaceable for translation.
 - **Pieces you can use alone.** The rules are plain functions and classes:
@@ -33,7 +40,7 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.5.0
+  mre_fields: ^0.6.0
 ```
 
 ```dart
@@ -41,6 +48,7 @@ import 'package:mre_fields/mre_fields.dart';
 // Or import only the slice you need:
 // import 'package:mre_fields/direction.dart';
 // import 'package:mre_fields/text.dart';
+// import 'package:mre_fields/validation.dart';
 // import 'package:mre_fields/phone.dart';
 // import 'package:mre_fields/amount.dart';
 // import 'package:mre_fields/otp.dart';
@@ -155,8 +163,9 @@ flutter run   # any device: phone, desktop or web
 | Accept only some countries or line types | `MRECountrySelection`, `MREPhoneType` | [Phone](doc/phone.md) |
 | Validate a phone number in any field | `MREPhoneValidators.valid` | [Phone](doc/phone.md) |
 | Ask for a monetary or numeric amount | `MREAmountField`, `MREAmountFormField`, `MREAmountValue` | [Amount](doc/amount.md) |
-| Ask for a verification / OTP code | `MREOtpField`, `MREOtpFormField` | [OTP](doc/otp.md) |
-| Ask for a password with toggle & Caps Lock warning | `MREPasswordField`, `MREPasswordFormField` | [Password](doc/password.md) |
+| Ask for an OTP code with Android SMS "Allow" sheet & WebOTP | `MREOtpField`, `MREOtpFormField`, `MRESmsOtpReader` | [OTP](doc/otp.md) |
+| Create or check a password with live rules & confirmation | `MREPasswordField`, `MREPasswordFormField`, `MREPasswordRules` | [Password](doc/password.md) |
+| Validate emails, URLs, lengths & configure OS autofill | `MREValidators`, `MREAutofillKind`, `MREAutofillScope` | [Validation & autofill](doc/validation.md) |
 | Paste or drop images into a field | `MRETextField(imagePaste:)` | [Image paste](doc/attachments.md) |
 | Change radius, padding and texts everywhere | `MREFieldsTheme`, `MREFieldsStrings` | [Theme](doc/theme.md) |
 | Find a country however it is spelled | the picker search, `mreFoldSearchText` | [Phone](doc/phone.md) |
@@ -260,9 +269,10 @@ reads the clipboard.
 
 - [API reference](https://pub.dev/documentation/mre_fields/latest/)
 - Guides: [theme](doc/theme.md), [text direction](doc/text.md),
-  [text field](doc/text_field.md), [phone](doc/phone.md),
-  [amount](doc/amount.md), [OTP](doc/otp.md), [password](doc/password.md),
-  [image paste](doc/attachments.md), [functions](doc/functions.md)
+  [text field](doc/text_field.md), [validation & autofill](doc/validation.md),
+  [phone](doc/phone.md), [amount](doc/amount.md), [OTP](doc/otp.md),
+  [password](doc/password.md), [image paste](doc/attachments.md),
+  [functions](doc/functions.md)
 - [Example app](example/example.md) and [changelog](CHANGELOG.md)
 
 ## Contributing

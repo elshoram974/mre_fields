@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'mre_validation_strings.dart';
+
 /// Texts shown by the fields. English by default; the package has no
 /// translations.
 ///
@@ -46,6 +48,8 @@ class MREFieldsStrings {
     this.capsLockActive = 'Caps Lock is on',
     this.passwordEmpty = 'Enter a password',
     this.passwordTooShort = 'Password is too short',
+    this.otpInvalid = 'The code contains invalid characters',
+    this.validation = const MREValidationStrings(),
   });
 
   /// Tooltip and semantics label of the clear button.
@@ -142,6 +146,12 @@ class MREFieldsStrings {
   /// Error when a password is shorter than `minLength`.
   final String passwordTooShort;
 
+  /// Error when an OTP contains characters outside its accepted mode.
+  final String otpInvalid;
+
+  /// Messages of the general validators and the password rules.
+  final MREValidationStrings validation;
+
   /// Returns a copy with the given values replaced.
   MREFieldsStrings copyWith({
     String? clearTooltip,
@@ -175,6 +185,8 @@ class MREFieldsStrings {
     String? capsLockActive,
     String? passwordEmpty,
     String? passwordTooShort,
+    String? otpInvalid,
+    MREValidationStrings? validation,
   }) {
     return MREFieldsStrings(
       clearTooltip: clearTooltip ?? this.clearTooltip,
@@ -211,6 +223,8 @@ class MREFieldsStrings {
       capsLockActive: capsLockActive ?? this.capsLockActive,
       passwordEmpty: passwordEmpty ?? this.passwordEmpty,
       passwordTooShort: passwordTooShort ?? this.passwordTooShort,
+      otpInvalid: otpInvalid ?? this.otpInvalid,
+      validation: validation ?? this.validation,
     );
   }
 
@@ -247,7 +261,9 @@ class MREFieldsStrings {
         other.hidePasswordTooltip == hidePasswordTooltip &&
         other.capsLockActive == capsLockActive &&
         other.passwordEmpty == passwordEmpty &&
-        other.passwordTooShort == passwordTooShort;
+        other.passwordTooShort == passwordTooShort &&
+        other.otpInvalid == otpInvalid &&
+        other.validation == validation;
   }
 
   @override
@@ -283,5 +299,7 @@ class MREFieldsStrings {
     capsLockActive,
     passwordEmpty,
     passwordTooShort,
+    otpInvalid,
+    validation,
   ]);
 }

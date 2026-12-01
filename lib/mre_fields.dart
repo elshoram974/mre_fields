@@ -19,6 +19,8 @@
 ///    how the direction is chosen, `MREAutoText`, extensions.
 ///  * [Text field](https://github.com/elshoram974/mre_fields/blob/main/doc/text_field.md):
 ///    `MRETextField`, validation, suggestions, controllers.
+///  * [Validation & autofill](https://github.com/elshoram974/mre_fields/blob/main/doc/validation.md):
+///    `MREValidators`, `MREValidationStrings`, `MREAutofillKind`, `MREAutofillScope`.
 ///  * [Image paste](https://github.com/elshoram974/mre_fields/blob/main/doc/attachments.md):
 ///    behaviours, limits, where images come from.
 ///  * [Phone](https://github.com/elshoram974/mre_fields/blob/main/doc/phone.md):
@@ -28,18 +30,22 @@
 ///  * [OTP](https://github.com/elshoram974/mre_fields/blob/main/doc/otp.md):
 ///    `MREOtpField`, always-LTR verification cells, paste and SMS autofill.
 ///  * [Password](https://github.com/elshoram974/mre_fields/blob/main/doc/password.md):
-///    `MREPasswordField`, visibility toggle, LTR lock and Caps Lock warning.
+///    `MREPasswordField`, strength rules, live checklist, LTR lock and Caps Lock warning.
 ///  * [Functions](https://github.com/elshoram974/mre_fields/blob/main/doc/functions.md):
 ///    every rule without a widget.
 ///
 /// ## Topics
 ///
-///  * **Theme**: [MREFieldsTheme], [MREFieldsStrings], [MREWindowSize].
+///  * **Theme**: [MREFieldsTheme], [MREFieldsStrings], [MREValidationStrings],
+///    [MREWindowSize].
 ///  * **Text**: [detectTextDirection], [detectStrongTextDirection],
 ///    [MREAutoText], [MREAutoDirectionText], [MRETextDirection],
 ///    [MREDirectionalWidget], [safeDisplayText].
-///  * **Fields**: [MRETextField], [MRETextFormField], [MRESuggestionBar], [MREFieldClearButton],
-///    [MRESafeTextEditingController], [MREDebouncer], [mreFilterSuggestions].
+///  * **Fields**: [MRETextField], [MRETextFormField], [MREAutofillKind],
+///    [MREAutofillScope], [mreFinishAutofill], [MRESuggestionBar],
+///    [MREFieldClearButton], [MRESafeTextEditingController], [MREDebouncer],
+///    [mreFilterSuggestions].
+///  * **Validation**: [MREValidators], [MREValidationStrings].
 ///  * **Phone**: [MREPhoneField], [MREPhoneFormField], [MREPhoneController], [MREPhoneNumber],
 ///    [MREPhoneError], [MREPhoneType], [MREPhoneValidators], [MRECountrySelection],
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
@@ -48,10 +54,14 @@
 ///  * **Amount**: [MREAmountField], [MREAmountFormField], [MREAmountController],
 ///    [MREAmountValue], [MREAmountError], [MREAmountInputFormatter],
 ///    [MREAmountValidators], [MREAmountErrorText], [mreNormalizeAmountInput].
-///  * **OTP**: [MREOtpField], [MREOtpFormField], [MREOtpMode],
-///    [MREOtpInputFormatter], [mreNormalizeOtpInput].
+///  * **OTP**: [MREOtpField], [MREOtpFormField], [MREOtpMode], [MREOtpError],
+///    [MREOtpValidators], [MREOtpErrorText], [MRESmsOtpReader],
+///    [MREPlatformSmsOtpReader], [MREOtpInputFormatter], [mreNormalizeOtpInput],
+///    [mreExtractOtpFromSms].
 ///  * **Password**: [MREPasswordField], [MREPasswordFormField],
-///    [MREPasswordVisibilityButton].
+///    [MREPasswordRules], [MREPasswordError], [MREPasswordValidators],
+///    [MREPasswordErrorText], [MREPasswordChecklist],
+///    [MREPasswordVisibilityButton], [mreCommonPasswords].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
@@ -64,21 +74,28 @@ export 'src/amount/field/mre_amount_form_field.dart';
 export 'src/amount/model/mre_amount_formatter.dart';
 export 'src/amount/model/mre_amount_value.dart';
 export 'src/amount/validation/mre_amount_validators.dart';
-export 'src/attachments/ui/mre_attachment_strip.dart';
 export 'src/attachments/model/mre_attachments_controller.dart';
+export 'src/attachments/model/mre_pasted_image.dart';
 export 'src/attachments/paste/mre_clipboard_image_reader.dart';
 export 'src/attachments/paste/mre_image_paste_behavior.dart';
 export 'src/attachments/paste/mre_image_paste_scope.dart';
+export 'src/attachments/ui/mre_attachment_strip.dart';
 export 'src/attachments/ui/mre_image_viewer.dart';
-export 'src/attachments/model/mre_pasted_image.dart';
 export 'src/otp/field/mre_otp_field.dart';
 export 'src/otp/field/mre_otp_form_field.dart';
 export 'src/otp/model/mre_otp_digits.dart';
+export 'src/otp/model/mre_sms_otp_reader.dart';
+export 'src/otp/validation/mre_otp_validators.dart';
+export 'src/password/field/mre_password_checklist.dart';
 export 'src/password/field/mre_password_field.dart';
 export 'src/password/field/mre_password_form_field.dart';
 export 'src/password/field/mre_password_visibility_button.dart';
+export 'src/password/model/mre_common_passwords.dart';
+export 'src/password/model/mre_password_rules.dart';
+export 'src/password/validation/mre_password_validators.dart';
 export 'src/phone/field/mre_phone_controller.dart';
 export 'src/phone/field/mre_phone_field.dart';
+export 'src/phone/field/mre_phone_form_field.dart';
 export 'src/phone/model/mre_country.dart';
 export 'src/phone/model/mre_country_search.dart';
 export 'src/phone/model/mre_country_selection.dart';
@@ -90,18 +107,19 @@ export 'src/phone/picker/mre_country_picker.dart';
 export 'src/phone/picker/mre_country_picker_body.dart';
 export 'src/phone/validation/mre_phone_validators.dart';
 export 'src/text/direction/mre_auto_text.dart';
+export 'src/text/direction/mre_directional_widget.dart';
+export 'src/text/direction/mre_text_extensions.dart';
+export 'src/text/direction/safe_display_text.dart';
+export 'src/text/direction/text_direction.dart';
+export 'src/text/field/mre_autofill.dart';
 export 'src/text/field/mre_debouncer.dart';
 export 'src/text/field/mre_field_clear_button.dart';
 export 'src/text/field/mre_safe_text_editing_controller.dart';
 export 'src/text/field/mre_suggestion_bar.dart';
 export 'src/text/field/mre_text_field.dart';
-export 'src/text/direction/mre_text_extensions.dart';
-export 'src/text/direction/mre_directional_widget.dart';
-export 'src/text/direction/safe_display_text.dart';
-export 'src/text/direction/text_direction.dart';
+export 'src/text/field/mre_text_form_field.dart';
 export 'src/theme/mre_fields_strings.dart';
 export 'src/theme/mre_fields_theme.dart';
+export 'src/theme/mre_validation_strings.dart';
 export 'src/theme/mre_window_size.dart';
-
-export 'src/text/field/mre_text_form_field.dart';
-export 'src/phone/field/mre_phone_form_field.dart';
+export 'src/validation/mre_validators.dart';

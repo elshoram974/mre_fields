@@ -70,7 +70,10 @@ class MREPhoneField extends StatefulWidget {
     this.useCountryExampleHint = false,
     this.formatAsYouType = false,
     this.allowedTypes,
-    this.autofillHints = const [AutofillHints.telephoneNumberNational],
+    this.autofillHints = const [
+      AutofillHints.telephoneNumberNational,
+      AutofillHints.telephoneNumber,
+    ],
   });
 
   /// Holds the country and the number. The field keeps its own when null.

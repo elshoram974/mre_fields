@@ -5,10 +5,16 @@ import '../../internal/mre_owned.dart';
 import '../../text/field/mre_safe_text_editing_controller.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
+import '../model/mre_password_rules.dart';
+import '../validation/mre_password_validators.dart';
+import 'mre_password_checklist.dart';
 import 'mre_password_field.dart';
 
-/// A `FormField<String>` wrapping [MREPasswordField] with required and
-/// minimum-length validation, save, and reset.
+const double _checklistTopGap = 8;
+
+/// A `FormField<String>` wrapping [MREPasswordField] with password-creation
+/// [MREPasswordRules], confirmation matching, optional live checklist, save,
+/// and reset.
 ///
 /// {@example /doc/snippets/password.dart#form}
 ///
@@ -50,15 +56,28 @@ class MREPasswordFormField extends FormField<String> {
     bool autofocus = false,
     bool showClearButton = false,
     bool selectTextOnFocus = false,
-    Iterable<String>? autofillHints = const [AutofillHints.password],
+    bool isNewPassword = false,
+    Iterable<String>? autofillHints,
     bool required = true,
     int? minLength,
+    MREPasswordRules? rules,
+    Iterable<String> identity = const [],
+    ValueGetter<String>? confirmOf,
+    bool showChecklist = false,
     FormFieldValidator<String>? validator,
     FormFieldSetter<String>? onSaved,
     VoidCallback? onReset,
     AutovalidateMode autovalidateMode = AutovalidateMode.onUserInteraction,
   }) {
     var strings = const MREFieldsStrings();
+    final effectiveRules =
+        rules ??
+        (minLength != null
+            ? MREPasswordRules(minLength: minLength)
+            : (isNewPassword
+                  ? MREPasswordRules.strong
+                  : const MREPasswordRules(minLength: 0)));
+
     return MREPasswordFormField._(
       key: fieldKey ?? key,
       controller: controller,
@@ -68,20 +87,20 @@ class MREPasswordFormField extends FormField<String> {
       validator: (text) {
         final current = text ?? '';
         if (validator != null) return validator(current);
-        if (current.isEmpty) {
-          return required ? strings.passwordEmpty : null;
-        }
-        if (minLength != null && current.length < minLength) {
-          return strings.passwordTooShort;
-        }
-        return null;
+        return MREPasswordValidators.valid(
+          rules: effectiveRules,
+          identity: identity,
+          confirmOf: confirmOf,
+          required: required,
+          strings: strings,
+        )(current);
       },
       onSaved: onSaved,
       onReset: onReset,
       autovalidateMode: autovalidateMode,
       builder: (field) {
         final state = field as _MREPasswordFormFieldState;
-        return MREPasswordField(
+        final input = MREPasswordField(
           controller: state._text,
           focusNode: focusNode,
           initiallyObscured: initiallyObscured,
@@ -117,7 +136,27 @@ class MREPasswordFormField extends FormField<String> {
           autofocus: autofocus,
           showClearButton: showClearButton,
           selectTextOnFocus: selectTextOnFocus,
+          isNewPassword: isNewPassword,
           autofillHints: autofillHints,
+        );
+        if (!showChecklist) {
+          return input;
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _checklistTopGap,
+          children: [
+            input,
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: state._text,
+              builder: (context, value, _) => MREPasswordChecklist(
+                password: value.text,
+                rules: effectiveRules,
+                identity: identity,
+              ),
+            ),
+          ],
         );
       },
     );

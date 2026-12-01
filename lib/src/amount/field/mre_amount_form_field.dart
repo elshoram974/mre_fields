@@ -52,6 +52,7 @@ class MREAmountFormField extends FormField<MREAmountValue> {
     bool autofocus = false,
     bool showClearButton = false,
     bool selectTextOnFocus = false,
+    Iterable<String>? autofillHints = const [AutofillHints.transactionAmount],
     bool required = true,
     String? Function(MREAmountValue amount)? validator,
     FormFieldSetter<MREAmountValue>? onSaved,
@@ -123,6 +124,7 @@ class MREAmountFormField extends FormField<MREAmountValue> {
           autofocus: autofocus,
           showClearButton: showClearButton,
           selectTextOnFocus: selectTextOnFocus,
+          autofillHints: autofillHints,
         );
       },
     );

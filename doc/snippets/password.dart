@@ -16,13 +16,44 @@ Widget passwordForm(GlobalKey<FormState> formKey) {
   // #region form
   final form = Form(
     key: formKey,
-    child: MREPasswordFormField(
-      labelText: 'Create password',
-      minLength: 8,
-      autofillHints: const [AutofillHints.newPassword],
-    ),
+    child: MREPasswordFormField(labelText: 'Sign-in password', minLength: 8),
   );
   // #endregion form
+
+  return form;
+}
+
+/// Account-creation password + confirmation with live rule checklist.
+Widget passwordRulesForm(
+  GlobalKey<FormState> formKey,
+  TextEditingController passwordController,
+  String email,
+) {
+  // #region rules
+  final form = MREAutofillScope(
+    child: Form(
+      key: formKey,
+      child: Column(
+        children: [
+          MREPasswordFormField(
+            controller: passwordController,
+            labelText: 'Create password',
+            isNewPassword: true,
+            rules: MREPasswordRules.strong,
+            identity: [email],
+            showChecklist: true,
+          ),
+          const SizedBox(height: 12),
+          MREPasswordFormField(
+            labelText: 'Confirm password',
+            isNewPassword: true,
+            confirmOf: () => passwordController.text,
+          ),
+        ],
+      ),
+    ),
+  );
+  // #endregion rules
 
   return form;
 }

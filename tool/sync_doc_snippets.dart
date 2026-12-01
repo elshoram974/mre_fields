@@ -19,6 +19,7 @@ const syncedFiles = <String, String?>{
   'doc/theme.md': 'theme',
   'doc/text.md': 'text',
   'doc/text_field.md': 'text_field',
+  'doc/validation.md': 'validation',
   'doc/attachments.md': 'attachments',
   'doc/functions.md': 'functions',
   'doc/phone.md': 'phone',

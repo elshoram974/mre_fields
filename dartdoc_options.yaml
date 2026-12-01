@@ -1,5 +1,5 @@
 dartdoc:
-  categoryOrder: ["Theme", "Text", "Fields", "Attachments", "Phone", "Amount", "OTP", "Password"]
+  categoryOrder: ["Theme", "Text", "Fields", "Validation", "Attachments", "Phone", "Amount", "OTP", "Password"]
   categories:
     "Theme":
       markdown: doc/theme.md
@@ -7,6 +7,8 @@ dartdoc:
       markdown: doc/text.md
     "Fields":
       markdown: doc/text_field.md
+    "Validation":
+      markdown: doc/validation.md
     "Attachments":
       markdown: doc/attachments.md
     "Phone":

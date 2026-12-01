@@ -18,6 +18,9 @@ ROADMAP.md
 .dart_tool/
 .widget_preview/
 build/
+android/.gradle/
+android/local.properties
+android/app/
 coverage/
 doc/api/
 pubspec.lock

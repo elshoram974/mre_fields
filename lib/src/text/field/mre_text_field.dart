@@ -6,6 +6,7 @@ import '../../attachments/paste/mre_image_paste_scope.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../../theme/mre_window_size.dart';
 import '../../internal/mre_owned.dart';
+import 'mre_autofill.dart';
 import 'mre_debouncer.dart';
 import 'mre_safe_text_editing_controller.dart';
 import 'mre_suggestion_keyboard.dart';
@@ -78,6 +79,7 @@ class MRETextField extends StatefulWidget {
     this.keyboardType,
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
+    this.autofillKind,
     this.autofillHints,
     this.autocorrect = true,
     this.enableSuggestions = true,
@@ -197,6 +199,10 @@ class MRETextField extends StatefulWidget {
 
   /// How the keyboard capitalizes. Defaults to none.
   final TextCapitalization textCapitalization;
+
+  /// Semantic autofill preset configuring hints, keyboard, capitalization and
+  /// direction defaults when those parameters are omitted.
+  final MREAutofillKind? autofillKind;
 
   /// Hints for the platform autofill service.
   final Iterable<String>? autofillHints;
@@ -459,7 +465,10 @@ class _MRETextFieldState extends State<MRETextField> {
             ),
       style: widget.style,
       textAlign: widget.textAlign ?? TextAlign.start,
-      textDirection: widget.textDirection ?? flags.direction,
+      textDirection:
+          widget.textDirection ??
+          widget.autofillKind?.defaultDirection ??
+          flags.direction,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
@@ -472,11 +481,18 @@ class _MRETextFieldState extends State<MRETextField> {
       textInputAction:
           widget.textInputAction ??
           (multiline ? TextInputAction.newline : null),
-      keyboardType: widget.keyboardType,
+      keyboardType: widget.keyboardType ?? widget.autofillKind?.keyboardType,
       inputFormatters: widget.inputFormatters,
-      textCapitalization: widget.textCapitalization,
-      autofillHints: widget.autofillHints,
-      autocorrect: widget.autocorrect,
+      textCapitalization:
+          widget.textCapitalization == TextCapitalization.none &&
+              widget.autofillKind != null
+          ? widget.autofillKind!.capitalization
+          : widget.textCapitalization,
+      autofillHints: widget.enabled && !widget.readOnly
+          ? (widget.autofillHints ?? widget.autofillKind?.hints)
+          : null,
+      autocorrect:
+          widget.autocorrect && (widget.autofillKind?.autocorrect ?? true),
       enableSuggestions: widget.enableSuggestions,
       obscureText: widget.obscureText,
       obscuringCharacter: widget.obscuringCharacter,

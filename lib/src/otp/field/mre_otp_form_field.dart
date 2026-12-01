@@ -5,6 +5,8 @@ import '../../internal/mre_owned.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_otp_digits.dart';
+import '../model/mre_sms_otp_reader.dart';
+import '../validation/mre_otp_validators.dart';
 import 'mre_otp_field.dart';
 
 /// A `FormField<String>` wrapping [MREOtpField] with built-in length validation,
@@ -38,6 +40,9 @@ class MREOtpFormField extends FormField<String> {
     bool enabled = true,
     bool readOnly = false,
     bool autofocus = false,
+    bool enableSmsAutofill = true,
+    String? smsSenderPhoneNumber,
+    MRESmsOtpReader smsReader = const MREPlatformSmsOtpReader(),
     Iterable<String>? autofillHints = const [AutofillHints.oneTimeCode],
     bool required = true,
     FormFieldValidator<String>? validator,
@@ -57,13 +62,15 @@ class MREOtpFormField extends FormField<String> {
       validator: (code) {
         final current = code ?? '';
         if (validator != null) return validator(current);
-        if (current.isEmpty) {
-          return required ? strings.otpEmpty : null;
+        final error = MREOtpValidators.check(
+          current,
+          length: length,
+          mode: mode,
+        );
+        if (error == null || (!required && error == MREOtpError.empty)) {
+          return null;
         }
-        if (current.length < length) {
-          return strings.otpIncomplete;
-        }
-        return null;
+        return strings.otpError(error);
       },
       onSaved: onSaved,
       onReset: onReset,
@@ -94,6 +101,9 @@ class MREOtpFormField extends FormField<String> {
           enabled: enabled,
           readOnly: readOnly,
           autofocus: autofocus,
+          enableSmsAutofill: enableSmsAutofill,
+          smsSenderPhoneNumber: smsSenderPhoneNumber,
+          smsReader: smsReader,
           autofillHints: autofillHints,
         );
       },

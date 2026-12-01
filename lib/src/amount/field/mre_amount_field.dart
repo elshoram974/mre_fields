@@ -56,6 +56,7 @@ class MREAmountField extends StatefulWidget {
     this.autofocus = false,
     this.showClearButton = false,
     this.selectTextOnFocus = false,
+    this.autofillHints = const [AutofillHints.transactionAmount],
   }) : assert(decimalDigits >= 0, 'decimalDigits cannot be negative.');
 
   /// Optional controller owned by the host.
@@ -153,6 +154,10 @@ class MREAmountField extends StatefulWidget {
 
   /// Whether focusing the field selects all digits.
   final bool selectTextOnFocus;
+
+  /// Hints for the platform autofill service (`[AutofillHints.transactionAmount]`
+  /// by default).
+  final Iterable<String>? autofillHints;
 
   @override
   State<MREAmountField> createState() => _MREAmountFieldState();
@@ -271,6 +276,7 @@ class _MREAmountFieldState extends State<MREAmountField> {
       autofocus: widget.autofocus,
       showClearButton: widget.showClearButton,
       selectTextOnFocus: widget.selectTextOnFocus,
+      autofillHints: widget.autofillHints,
     );
   }
 }

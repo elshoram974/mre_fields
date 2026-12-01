@@ -2,29 +2,65 @@
 
 `MREPasswordField` and `MREPasswordFormField` wrap `MRETextField` with a
 visibility toggle button, left-to-right direction lock inside RTL interfaces,
-and live hardware Caps Lock warnings on desktop and web.
+live hardware Caps Lock warnings on desktop and web, and password-creation
+strength rules with a live requirement checklist.
 
-![Toggling password visibility and checking minimum length](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
+![Creating a strong password with live rule checklist and visibility toggle](https://raw.githubusercontent.com/elshoram974/mre_fields/main/doc/images/password-field.gif)
 
 <!-- snippet: basic -->
 ```dart
 const field = MREPasswordField(labelText: 'Password', showClearButton: true);
 ```
 
-## Validate inside a form
+## Password creation rules & confirmation
 
-`MREPasswordFormField` checks required input and optional `minLength` using
-`MREFieldsStrings` (`passwordEmpty` and `passwordTooShort`):
+When registering a new account, pass `isNewPassword: true` (`AutofillHints.newPassword`),
+`rules: MREPasswordRules.strong` (or a custom `MREPasswordRules(...)`), and
+`showChecklist: true` to render `MREPasswordChecklist` underneath. Pair a second
+`MREPasswordFormField` with `confirmOf: passwordController` to verify matching
+input:
+
+<!-- snippet: rules -->
+```dart
+final form = MREAutofillScope(
+  child: Form(
+    key: formKey,
+    child: Column(
+      children: [
+        MREPasswordFormField(
+          controller: passwordController,
+          labelText: 'Create password',
+          isNewPassword: true,
+          rules: MREPasswordRules.strong,
+          identity: [email],
+          showChecklist: true,
+        ),
+        const SizedBox(height: 12),
+        MREPasswordFormField(
+          labelText: 'Confirm password',
+          isNewPassword: true,
+          confirmOf: () => passwordController.text,
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+`MREPasswordRules` checks minimum/maximum length, uppercase, lowercase, digits,
+symbols, whitespace rejection, common breached passwords (`mreCommonPasswords`),
+and similarity against `identity` (such as the user's email or username).
+
+## Sign-in validation
+
+For sign-in screens where you only want non-empty or minimum-length checks
+without revealing creation rules:
 
 <!-- snippet: form -->
 ```dart
 final form = Form(
   key: formKey,
-  child: MREPasswordFormField(
-    labelText: 'Create password',
-    minLength: 8,
-    autofillHints: const [AutofillHints.newPassword],
-  ),
+  child: MREPasswordFormField(labelText: 'Sign-in password', minLength: 8),
 );
 ```
 

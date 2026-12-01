@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../attachments/paste/mre_image_paste_behavior.dart';
 import '../../internal/mre_owned.dart';
+import 'mre_autofill.dart';
 import 'mre_debouncer.dart';
 import 'mre_text_field.dart';
 import 'mre_safe_text_editing_controller.dart';
@@ -50,6 +51,7 @@ class MRETextFormField extends FormField<String> {
     TextInputType? keyboardType,
     List<TextInputFormatter>? inputFormatters,
     TextCapitalization textCapitalization = TextCapitalization.none,
+    MREAutofillKind? autofillKind,
     Iterable<String>? autofillHints,
     bool autocorrect = true,
     bool enableSuggestions = true,
@@ -113,6 +115,7 @@ class MRETextFormField extends FormField<String> {
              keyboardType: keyboardType,
              inputFormatters: inputFormatters,
              textCapitalization: textCapitalization,
+             autofillKind: autofillKind,
              autofillHints: autofillHints,
              autocorrect: autocorrect,
              enableSuggestions: enableSuggestions,
