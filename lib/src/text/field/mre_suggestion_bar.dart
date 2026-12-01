@@ -44,6 +44,7 @@ class MRESuggestionBar extends StatelessWidget {
     super.key,
     required this.suggestions,
     required this.onSelected,
+    this.highlightedIndex,
     this.itemBuilder,
   });
 
@@ -52,6 +53,9 @@ class MRESuggestionBar extends StatelessWidget {
 
   /// Called with the suggestion the user taps.
   final ValueChanged<String> onSelected;
+
+  /// Optional index highlighted during keyboard arrow navigation.
+  final int? highlightedIndex;
 
   /// Builds one suggestion. Defaults to an [ActionChip]. Call `select` when the
   /// user picks it.
@@ -64,20 +68,27 @@ class MRESuggestionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         spacing: _suggestionSpacing,
         children: [
-          for (final suggestion in suggestions)
+          for (var i = 0; i < suggestions.length; i++)
             itemBuilder?.call(
                   context,
-                  suggestion,
-                  () => onSelected(suggestion),
+                  suggestions[i],
+                  () => onSelected(suggestions[i]),
                 ) ??
                 ActionChip(
-                  label: Text(suggestion),
-                  onPressed: () => onSelected(suggestion),
+                  backgroundColor: highlightedIndex == i
+                      ? scheme.secondaryContainer
+                      : null,
+                  side: highlightedIndex == i
+                      ? BorderSide(color: scheme.primary)
+                      : null,
+                  label: Text(suggestions[i]),
+                  onPressed: () => onSelected(suggestions[i]),
                 ),
         ],
       ),

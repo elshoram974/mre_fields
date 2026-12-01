@@ -130,3 +130,17 @@ Widget suggestionBarAlone(TextEditingController controller) {
 
   return bar;
 }
+
+/// Search field with built-in debouncing.
+Widget debouncedSearch(ValueChanged<String> searchServer) {
+  // #region debounce
+  final field = MRETextField(
+    labelText: 'Search',
+    showClearButton: true,
+    debounceDuration: const Duration(milliseconds: 350),
+    onChangedDebounced: searchServer,
+  );
+  // #endregion debounce
+
+  return field;
+}

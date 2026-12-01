@@ -133,6 +133,23 @@ final bar = MRESuggestionBar(
 );
 ```
 
+## Debounced input and keyboard suggestions
+
+Pass `onChangedDebounced` and `debounceDuration` for search queries without
+managing a `Timer` by hand (or use `MREDebouncer` standalone). On desktop and
+web, `↑` / `↓` highlight suggestions, `Enter` picks the highlighted item, and
+`Esc` dismisses the suggestion bar:
+
+<!-- snippet: debounce -->
+```dart
+final field = MRETextField(
+  labelText: 'Search',
+  showClearButton: true,
+  debounceDuration: const Duration(milliseconds: 350),
+  onChangedDebounced: searchServer,
+);
+```
+
 ## Form lifecycle
 
 `MRETextFormField` adds `validator`, `onSaved`, `onReset`, `autovalidateMode` and

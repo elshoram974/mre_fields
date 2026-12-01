@@ -177,3 +177,10 @@ and `maxImages` inside the field, including when empty. The counter is hidden
 by default. A custom `builder` receives `controller.count`, `maxImages` and
 `isAtLimit`, and runs for an empty collection too, so it can draw its own counter.
 Leave `showCounter` false when your builder supplies the counter.
+
+## Drag and drop
+
+Image-accepting behaviours also accept dragged images (`MREPastedImage`, raw
+image `Uint8List` payloads, and browser image files on the web) through the same
+validation, limit and callback rules. Set `enableDrop: false` on the behaviour
+to disable drop handling while keeping clipboard and keyboard paste active.

@@ -5,6 +5,7 @@ import '../../internal/mre_owned.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../ui/mre_attachment_strip.dart';
 import '../model/mre_attachments_controller.dart';
+import 'mre_image_drop_target.dart';
 import 'mre_image_paste_behavior.dart';
 import 'mre_image_paste_handler.dart';
 import 'mre_paste_image_action.dart';
@@ -259,7 +260,11 @@ class _MREImagePasteScopeState extends State<MREImagePasteScope> {
         actions: {
           if (widget.enabled) PasteTextIntent: MREPasteImageAction(handler),
         },
-        child: _focusScope(widget.builder(context, hooks)),
+        child: MREImageDropTarget(
+          enabled: widget.enabled && _behavior.enableDrop,
+          handler: handler,
+          child: _focusScope(widget.builder(context, hooks)),
+        ),
       ),
     );
   }

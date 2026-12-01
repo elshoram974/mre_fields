@@ -39,7 +39,7 @@
 ///    [MREAutoText], [MREAutoDirectionText], [MRETextDirection],
 ///    [MREDirectionalWidget], [safeDisplayText].
 ///  * **Fields**: [MRETextField], [MRETextFormField], [MRESuggestionBar], [MREFieldClearButton],
-///    [MRESafeTextEditingController], [mreFilterSuggestions].
+///    [MRESafeTextEditingController], [MREDebouncer], [mreFilterSuggestions].
 ///  * **Phone**: [MREPhoneField], [MREPhoneFormField], [MREPhoneController], [MREPhoneNumber],
 ///    [MREPhoneError], [MREPhoneType], [MREPhoneValidators], [MRECountrySelection],
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
@@ -90,6 +90,7 @@ export 'src/phone/picker/mre_country_picker.dart';
 export 'src/phone/picker/mre_country_picker_body.dart';
 export 'src/phone/validation/mre_phone_validators.dart';
 export 'src/text/direction/mre_auto_text.dart';
+export 'src/text/field/mre_debouncer.dart';
 export 'src/text/field/mre_field_clear_button.dart';
 export 'src/text/field/mre_safe_text_editing_controller.dart';
 export 'src/text/field/mre_suggestion_bar.dart';

@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../../theme/mre_window_size.dart';
 import 'mre_field_clear_button.dart';
+import 'mre_text_field.dart';
 
 /// Returns [border] with [radius] when it is an outline border; any other
 /// border is returned unchanged.
@@ -90,50 +91,39 @@ Widget? composeMRETextFieldSuffix({
   return Row(mainAxisSize: MainAxisSize.min, children: [clear, suffixIcon]);
 }
 
-/// Assembles and resolves the complete [InputDecoration] for `MRETextField`.
+/// Assembles and resolves the complete [InputDecoration] for [field].
 @internal
 InputDecoration buildMRETextFieldDecoration({
-  required InputDecoration? base,
+  required MRETextField field,
   required ThemeData theme,
   required MREFieldsTheme tokens,
   required MREWindowSize size,
-  required bool showClear,
+  required bool hasText,
   required VoidCallback onClear,
-  String? hintText,
-  String? labelText,
-  Widget? label,
-  String? helperText,
-  String? errorText,
-  Widget? prefixIcon,
-  Widget? prefix,
-  Widget? suffix,
-  Widget? suffixIcon,
-  String? clearTooltip,
-  double? borderRadius,
-  EdgeInsetsGeometry? contentPadding,
 }) {
   final effectiveSuffix = composeMRETextFieldSuffix(
-    suffixIcon: suffixIcon,
-    showClear: showClear,
+    suffixIcon: field.suffixIcon,
+    showClear:
+        field.showClearButton && hasText && field.enabled && !field.readOnly,
     onClear: onClear,
-    clearTooltip: clearTooltip ?? tokens.strings.clearTooltip,
+    clearTooltip: field.clearTooltip ?? tokens.strings.clearTooltip,
   );
-  final merged = (base ?? const InputDecoration()).copyWith(
-    hintText: hintText,
-    labelText: labelText,
-    label: label,
-    helperText: helperText,
-    errorText: errorText,
-    prefixIcon: prefixIcon,
-    prefix: prefix,
-    suffix: suffix,
+  final merged = (field.decoration ?? const InputDecoration()).copyWith(
+    hintText: field.hintText,
+    labelText: field.labelText,
+    label: field.label,
+    helperText: field.helperText,
+    errorText: field.errorText,
+    prefixIcon: field.prefixIcon,
+    prefix: field.prefix,
+    suffix: field.suffix,
     suffixIcon: effectiveSuffix,
   );
   return resolveMRETextFieldDecoration(
     base: merged,
     theme: theme,
     size: size,
-    borderRadius: borderRadius,
-    contentPadding: contentPadding,
+    borderRadius: field.borderRadius,
+    contentPadding: field.contentPadding,
   );
 }

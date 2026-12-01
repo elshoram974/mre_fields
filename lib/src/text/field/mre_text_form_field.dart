@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../attachments/paste/mre_image_paste_behavior.dart';
 import '../../internal/mre_owned.dart';
+import 'mre_debouncer.dart';
 import 'mre_text_field.dart';
 import 'mre_safe_text_editing_controller.dart';
 
@@ -39,6 +40,8 @@ class MRETextFormField extends FormField<String> {
     int? maxLength,
     bool expands = false,
     ValueChanged<String>? onChanged,
+    ValueChanged<String>? onChangedDebounced,
+    Duration debounceDuration = MREDebouncer.defaultDuration,
     VoidCallback? onEditingComplete,
     ValueChanged<String>? onFieldSubmitted,
     GestureTapCallback? onTap,
@@ -100,6 +103,8 @@ class MRETextFormField extends FormField<String> {
                state.didChange(value);
                onChanged?.call(value);
              },
+             onChangedDebounced: onChangedDebounced,
+             debounceDuration: debounceDuration,
              onEditingComplete: onEditingComplete,
              onFieldSubmitted: onFieldSubmitted,
              onTap: onTap,

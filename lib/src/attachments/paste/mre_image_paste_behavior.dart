@@ -80,6 +80,7 @@ abstract class MREImagePasteBehavior {
   const MREImagePasteBehavior({
     this.maxBytes = mreDefaultMaxImageBytes,
     this.allowedMimeTypes = mreDefaultImageMimeTypes,
+    this.enableDrop = true,
     this.onImagePasted,
     this.onImageRejected,
     this.reader = const MREPasteboardImageReader(),
@@ -90,6 +91,10 @@ abstract class MREImagePasteBehavior {
 
   /// The image types accepted, such as `image/png`.
   final List<String> allowedMimeTypes;
+
+  /// Whether dragged images dropped onto the field are accepted alongside
+  /// clipboard and keyboard paste.
+  final bool enableDrop;
 
   /// Called with each accepted image.
   final ValueChanged<MREPastedImage>? onImagePasted;
@@ -157,6 +162,7 @@ class MREImageCallbackPaste extends MREImagePasteBehavior {
     required ValueChanged<MREPastedImage> onImagePasted,
     super.maxBytes,
     super.allowedMimeTypes,
+    super.enableDrop,
     super.onImageRejected,
     super.reader,
   }) : super(onImagePasted: onImagePasted);
@@ -183,6 +189,7 @@ class MREImageAttachmentPaste extends MREImagePasteBehavior {
     this.showCounter = false,
     super.maxBytes,
     super.allowedMimeTypes,
+    super.enableDrop,
     super.onImagePasted,
     super.onImageRejected,
     super.reader,

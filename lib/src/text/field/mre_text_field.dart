@@ -6,7 +6,9 @@ import '../../attachments/paste/mre_image_paste_scope.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../../theme/mre_window_size.dart';
 import '../../internal/mre_owned.dart';
+import 'mre_debouncer.dart';
 import 'mre_safe_text_editing_controller.dart';
+import 'mre_suggestion_keyboard.dart';
 import 'mre_text_field_decoration.dart';
 import 'mre_text_composer.dart';
 import 'mre_text_field_flags.dart';
@@ -66,6 +68,8 @@ class MRETextField extends StatefulWidget {
     this.maxLength,
     this.expands = false,
     this.onChanged,
+    this.onChangedDebounced,
+    this.debounceDuration = MREDebouncer.defaultDuration,
     this.onEditingComplete,
     this.onFieldSubmitted,
     this.onTap,
@@ -162,6 +166,13 @@ class MRETextField extends StatefulWidget {
   /// changes the text.
   final ValueChanged<String>? onChanged;
 
+  /// Called after [debounceDuration] of typing inactivity. Any pending call is
+  /// cancelled automatically when the field is disposed or disabled.
+  final ValueChanged<String>? onChangedDebounced;
+
+  /// Delay before [onChangedDebounced] runs (`300 ms` by default).
+  final Duration debounceDuration;
+
   /// See [TextField.onEditingComplete].
   final VoidCallback? onEditingComplete;
 
@@ -257,6 +268,8 @@ class _MRETextFieldState extends State<MRETextField> {
   late MREOwned<TextEditingController> _controller;
   late MREOwned<FocusNode> _focus;
   late final MRETextFieldFlagsTracker _flags;
+  late final MRESuggestionKeyController _suggestionKeys;
+  late final MREDebouncer _debouncer;
 
   TextEditingController get _text => _controller.value;
 
@@ -268,17 +281,27 @@ class _MRETextFieldState extends State<MRETextField> {
     _controller = _adoptController();
     _focus = MREOwned(widget.focusNode, FocusNode.new);
     _flags = MRETextFieldFlagsTracker(_text);
+    _suggestionKeys = MRESuggestionKeyController(_text);
+    _debouncer = MREDebouncer(duration: widget.debounceDuration);
     _focusNode.addListener(_onFocusChanged);
   }
 
   @override
   void didUpdateWidget(MRETextField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _debouncer.duration = widget.debounceDuration;
+    if ((!widget.enabled || widget.readOnly) &&
+        (oldWidget.enabled && !oldWidget.readOnly)) {
+      _debouncer.cancel();
+      _suggestionKeys.reset();
+    }
 
     if (widget.controller != oldWidget.controller) {
+      _debouncer.cancel();
       final old = _controller;
       _controller = _adoptController();
       _flags.follow(_text);
+      _suggestionKeys.follow(_text);
       old.disposeAfterFrame();
     } else if (_controller.isCreated &&
         widget.initialValue != oldWidget.initialValue) {
@@ -297,6 +320,8 @@ class _MRETextFieldState extends State<MRETextField> {
   @override
   void dispose() {
     _focusNode.removeListener(_onFocusChanged);
+    _debouncer.dispose();
+    _suggestionKeys.dispose();
     _flags.dispose();
     _controller.dispose();
     _focus.dispose();
@@ -311,7 +336,11 @@ class _MRETextFieldState extends State<MRETextField> {
   }
 
   void _onFocusChanged() {
-    if (!widget.selectTextOnFocus || !_focusNode.hasFocus) {
+    if (!_focusNode.hasFocus) {
+      _suggestionKeys.reset();
+      return;
+    }
+    if (!widget.selectTextOnFocus) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -322,6 +351,18 @@ class _MRETextFieldState extends State<MRETextField> {
         );
       }
     });
+  }
+
+  void _emitChanged(String value) {
+    widget.onChanged?.call(value);
+    final debounced = widget.onChangedDebounced;
+    if (debounced != null && widget.enabled && !widget.readOnly) {
+      _debouncer.run(() {
+        if (mounted && widget.enabled && !widget.readOnly) {
+          debounced(value);
+        }
+      });
+    }
   }
 
   /// Sets the text once the frame is built, because the controller notifies
@@ -345,13 +386,13 @@ class _MRETextFieldState extends State<MRETextField> {
   void _clear() {
     if (!widget.enabled || widget.readOnly) return;
     _text.clear();
-    widget.onChanged?.call('');
+    _emitChanged('');
   }
 
   void _pick(String suggestion) {
     if (!widget.enabled || widget.readOnly) return;
     _setText(suggestion);
-    widget.onChanged?.call(suggestion);
+    _emitChanged(suggestion);
     widget.onSuggestionSelected?.call(suggestion);
   }
 
@@ -374,23 +415,16 @@ class _MRETextFieldState extends State<MRETextField> {
               ),
         );
 
-        final suggestions = widget.suggestions;
-        if (suggestions == null || !widget.enabled || widget.readOnly) {
-          return field;
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            field,
-            MRETextFieldSuggestions(
-              controller: _text,
-              focusNode: _focusNode,
-              suggestions: suggestions,
-              limit: widget.maxSuggestions,
-              onSelected: _pick,
-            ),
-          ],
+        return MRETextFieldSuggestions.wrap(
+          field: field,
+          suggestions: widget.suggestions,
+          editable: widget.enabled && !widget.readOnly,
+          multiline: widget.maxLines == null || widget.maxLines! > 1,
+          limit: widget.maxSuggestions,
+          controller: _text,
+          focusNode: _focusNode,
+          keyController: _suggestionKeys,
+          onSelected: _pick,
         );
       },
     );
@@ -406,28 +440,12 @@ class _MRETextFieldState extends State<MRETextField> {
     final multiline = widget.maxLines == null || widget.maxLines! > 1;
 
     final decoration = buildMRETextFieldDecoration(
-      base: widget.decoration,
+      field: widget,
       theme: theme,
       tokens: tokens,
       size: size,
-      showClear:
-          widget.showClearButton &&
-          flags.hasText &&
-          widget.enabled &&
-          !widget.readOnly,
+      hasText: flags.hasText,
       onClear: _clear,
-      hintText: widget.hintText,
-      labelText: widget.labelText,
-      label: widget.label,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      prefixIcon: widget.prefixIcon,
-      prefix: widget.prefix,
-      suffix: widget.suffix,
-      suffixIcon: widget.suffixIcon,
-      clearTooltip: widget.clearTooltip,
-      borderRadius: widget.borderRadius,
-      contentPadding: widget.contentPadding,
     );
     final attachments = hooks.attachments;
     final field = TextField(
@@ -446,7 +464,7 @@ class _MRETextFieldState extends State<MRETextField> {
       minLines: widget.minLines,
       maxLength: widget.maxLength,
       expands: widget.expands,
-      onChanged: widget.onChanged,
+      onChanged: _emitChanged,
       onEditingComplete: widget.onEditingComplete,
       onSubmitted: widget.onFieldSubmitted,
       onTap: widget.onTap,
