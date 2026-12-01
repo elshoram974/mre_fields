@@ -25,6 +25,8 @@
 ///    `MREPhoneField`, country selection, validation for every country.
 ///  * [Amount](https://github.com/elshoram974/mre_fields/blob/main/doc/amount.md):
 ///    `MREAmountField`, live thousands grouping, exact minor units.
+///  * [OTP](https://github.com/elshoram974/mre_fields/blob/main/doc/otp.md):
+///    `MREOtpField`, always-LTR verification cells, paste and SMS autofill.
 ///  * [Functions](https://github.com/elshoram974/mre_fields/blob/main/doc/functions.md):
 ///    every rule without a widget.
 ///
@@ -44,6 +46,8 @@
 ///  * **Amount**: [MREAmountField], [MREAmountFormField], [MREAmountController],
 ///    [MREAmountValue], [MREAmountError], [MREAmountInputFormatter],
 ///    [MREAmountValidators], [MREAmountErrorText], [mreNormalizeAmountInput].
+///  * **OTP**: [MREOtpField], [MREOtpFormField], [MREOtpMode],
+///    [MREOtpInputFormatter], [mreNormalizeOtpInput].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
 ///    [MREAttachmentsController], [MREAttachmentStrip], [MREImageViewer],
@@ -63,6 +67,9 @@ export 'src/attachments/paste/mre_image_paste_behavior.dart';
 export 'src/attachments/paste/mre_image_paste_scope.dart';
 export 'src/attachments/ui/mre_image_viewer.dart';
 export 'src/attachments/model/mre_pasted_image.dart';
+export 'src/otp/field/mre_otp_field.dart';
+export 'src/otp/field/mre_otp_form_field.dart';
+export 'src/otp/model/mre_otp_digits.dart';
 export 'src/phone/field/mre_phone_controller.dart';
 export 'src/phone/field/mre_phone_field.dart';
 export 'src/phone/model/mre_country.dart';

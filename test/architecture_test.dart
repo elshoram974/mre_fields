@@ -51,6 +51,8 @@ const _allowed = <String, Set<String>>{
     'theme',
     'internal',
   },
+  'otp/model': {'otp/model'},
+  'otp/field': {'otp/field', 'otp/model', 'theme', 'internal'},
 };
 
 /// Most lines of code (no blanks, no comments) in one file.

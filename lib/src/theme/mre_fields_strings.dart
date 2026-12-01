@@ -39,6 +39,8 @@ class MREFieldsStrings {
     this.amountBelowMinimum = 'Amount is below the minimum',
     this.amountAboveMaximum = 'Amount exceeds the maximum',
     this.amountTooManyDecimals = 'Too many decimal places',
+    this.otpEmpty = 'Enter the verification code',
+    this.otpIncomplete = 'Enter the full verification code',
   });
 
   /// Tooltip and semantics label of the clear button.
@@ -114,6 +116,12 @@ class MREFieldsStrings {
   /// Error when the amount has more fractional digits than `decimalDigits`.
   final String amountTooManyDecimals;
 
+  /// Error when no verification code was entered.
+  final String otpEmpty;
+
+  /// Error when fewer characters than the code length were entered.
+  final String otpIncomplete;
+
   /// Returns a copy with the given values replaced.
   MREFieldsStrings copyWith({
     String? clearTooltip,
@@ -140,6 +148,8 @@ class MREFieldsStrings {
     String? amountBelowMinimum,
     String? amountAboveMaximum,
     String? amountTooManyDecimals,
+    String? otpEmpty,
+    String? otpIncomplete,
   }) {
     return MREFieldsStrings(
       clearTooltip: clearTooltip ?? this.clearTooltip,
@@ -169,6 +179,8 @@ class MREFieldsStrings {
       amountAboveMaximum: amountAboveMaximum ?? this.amountAboveMaximum,
       amountTooManyDecimals:
           amountTooManyDecimals ?? this.amountTooManyDecimals,
+      otpEmpty: otpEmpty ?? this.otpEmpty,
+      otpIncomplete: otpIncomplete ?? this.otpIncomplete,
     );
   }
 
@@ -198,7 +210,9 @@ class MREFieldsStrings {
         other.amountZeroNotAllowed == amountZeroNotAllowed &&
         other.amountBelowMinimum == amountBelowMinimum &&
         other.amountAboveMaximum == amountAboveMaximum &&
-        other.amountTooManyDecimals == amountTooManyDecimals;
+        other.amountTooManyDecimals == amountTooManyDecimals &&
+        other.otpEmpty == otpEmpty &&
+        other.otpIncomplete == otpIncomplete;
   }
 
   @override
@@ -227,5 +241,7 @@ class MREFieldsStrings {
     amountBelowMinimum,
     amountAboveMaximum,
     amountTooManyDecimals,
+    otpEmpty,
+    otpIncomplete,
   ]);
 }

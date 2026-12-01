@@ -1,5 +1,5 @@
 dartdoc:
-  categoryOrder: ["Theme", "Text", "Fields", "Attachments", "Phone", "Amount"]
+  categoryOrder: ["Theme", "Text", "Fields", "Attachments", "Phone", "Amount", "OTP"]
   categories:
     "Theme":
       markdown: doc/theme.md
@@ -13,6 +13,8 @@ dartdoc:
       markdown: doc/phone.md
     "Amount":
       markdown: doc/amount.md
+    "OTP":
+      markdown: doc/otp.md
   showUndocumentedCategories: false
   linkTo:
     url: "https://pub.dev/documentation/mre_fields/%v%/"
