@@ -23,6 +23,7 @@ export 'src/text/field/mre_safe_text_editing_controller.dart';
 export 'src/text/field/mre_suggestion_bar.dart';
 export 'src/text/field/mre_text_field.dart';
 export 'src/text/field/mre_text_form_field.dart';
+export 'src/theme/mre_field_error_builder.dart';
 export 'src/theme/mre_fields_strings.dart';
 export 'src/theme/mre_fields_theme.dart';
 export 'src/theme/mre_validation_strings.dart';

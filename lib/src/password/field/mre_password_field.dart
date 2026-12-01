@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
 import '../../text/field/mre_text_field.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_theme.dart';
 import 'mre_password_visibility_button.dart';
 
@@ -39,6 +40,9 @@ class MREPasswordField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.errorBuilder,
+    this.showErrorText = true,
+    this.showErrorBorder = true,
     this.prefixIcon,
     this.suffixIcon,
     this.decoration,
@@ -110,6 +114,17 @@ class MREPasswordField extends StatefulWidget {
 
   /// Error message below the field.
   final String? errorText;
+
+  /// Custom builder for [errorText]. Overrides `MREFieldsTheme.errorBuilder`.
+  final MREFieldErrorBuilder? errorBuilder;
+
+  /// Whether to render the error caption below the input when [errorText] is
+  /// non-empty.
+  final bool showErrorText;
+
+  /// Whether to switch the input border to its error style when [errorText] is
+  /// non-empty.
+  final bool showErrorBorder;
 
   /// Optional leading icon inside the border.
   final Widget? prefixIcon;
@@ -287,6 +302,9 @@ class _MREPasswordFieldState extends State<MREPasswordField> {
       hintText: widget.hintText,
       helperText: widget.helperText ?? (showCaps ? capsMessage : null),
       errorText: widget.errorText,
+      errorBuilder: widget.errorBuilder,
+      showErrorText: widget.showErrorText,
+      showErrorBorder: widget.showErrorBorder,
       prefixIcon: widget.prefixIcon,
       suffixIcon: trailing,
       decoration: baseDecoration,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
 import '../../text/field/mre_text_field.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_country.dart';
@@ -49,6 +50,9 @@ class MREPhoneField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.errorBuilder,
+    this.showErrorText = true,
+    this.showErrorBorder = true,
     this.decoration,
     this.onChanged,
     this.onCountryChanged,
@@ -100,6 +104,17 @@ class MREPhoneField extends StatefulWidget {
 
   /// Error under the field. Wins over validation messages.
   final String? errorText;
+
+  /// Custom builder for [errorText]. Overrides `MREFieldsTheme.errorBuilder`.
+  final MREFieldErrorBuilder? errorBuilder;
+
+  /// Whether to render the error caption below the input when [errorText] is
+  /// non-empty.
+  final bool showErrorText;
+
+  /// Whether to switch the input border to its error style when [errorText] is
+  /// non-empty.
+  final bool showErrorBorder;
 
   /// The host's decoration, with the country button added as its prefix.
   final InputDecoration? decoration;
@@ -380,6 +395,9 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
       hintText: resolvedHint,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      errorBuilder: widget.errorBuilder,
+      showErrorText: widget.showErrorText,
+      showErrorBorder: widget.showErrorBorder,
       decoration: widget.decoration,
       prefixIcon: ListenableBuilder(
         listenable: _phone,

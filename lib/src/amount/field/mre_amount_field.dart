@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
 import '../../text/field/mre_text_field.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../model/mre_amount_formatter.dart';
 import '../model/mre_amount_value.dart';
 import 'mre_amount_controller.dart';
@@ -42,6 +43,9 @@ class MREAmountField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.errorBuilder,
+    this.showErrorText = true,
+    this.showErrorBorder = true,
     this.decoration,
     this.onChanged,
     this.onFieldSubmitted,
@@ -112,6 +116,17 @@ class MREAmountField extends StatefulWidget {
 
   /// Explicit error message below the field.
   final String? errorText;
+
+  /// Custom builder for [errorText]. Overrides `MREFieldsTheme.errorBuilder`.
+  final MREFieldErrorBuilder? errorBuilder;
+
+  /// Whether to render the error caption below the input when [errorText] is
+  /// non-empty.
+  final bool showErrorText;
+
+  /// Whether to switch the input border to its error style when [errorText] is
+  /// non-empty.
+  final bool showErrorBorder;
 
   /// Base decoration merged with field tokens.
   final InputDecoration? decoration;
@@ -248,6 +263,9 @@ class _MREAmountFieldState extends State<MREAmountField> {
       hintText: widget.hintText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      errorBuilder: widget.errorBuilder,
+      showErrorText: widget.showErrorText,
+      showErrorBorder: widget.showErrorBorder,
       prefixIcon: widget.prefixIcon,
       suffixIcon: widget.suffixIcon,
       decoration: effectiveDecoration,

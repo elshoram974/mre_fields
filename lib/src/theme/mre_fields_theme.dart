@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'mre_field_error_builder.dart';
 import 'mre_fields_strings.dart';
 import 'mre_window_size.dart';
 
@@ -34,6 +35,7 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
     this.compactBreakpoint = defaultCompactBreakpoint,
     this.expandedBreakpoint = defaultExpandedBreakpoint,
     this.strings = const MREFieldsStrings(),
+    this.errorBuilder,
   }) : assert(
          compactBreakpoint < expandedBreakpoint,
          'compactBreakpoint must be smaller than expandedBreakpoint.',
@@ -80,6 +82,10 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
   /// User-visible text of the fields.
   final MREFieldsStrings strings;
 
+  /// Optional builder replacing the default validation error caption across all
+  /// fields unless overridden on an individual field.
+  final MREFieldErrorBuilder? errorBuilder;
+
   /// Returns the tokens registered on the nearest [Theme], or [defaults].
   static MREFieldsTheme of(BuildContext context) {
     return Theme.of(context).extension<MREFieldsTheme>() ?? defaults;
@@ -116,6 +122,7 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
     double? compactBreakpoint,
     double? expandedBreakpoint,
     MREFieldsStrings? strings,
+    MREFieldErrorBuilder? errorBuilder,
   }) {
     return MREFieldsTheme(
       fieldBorderRadius: fieldBorderRadius ?? this.fieldBorderRadius,
@@ -125,11 +132,12 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
       compactBreakpoint: compactBreakpoint ?? this.compactBreakpoint,
       expandedBreakpoint: expandedBreakpoint ?? this.expandedBreakpoint,
       strings: strings ?? this.strings,
+      errorBuilder: errorBuilder ?? this.errorBuilder,
     );
   }
 
-  /// Interpolates numbers and paddings. [strings] cannot be interpolated, so
-  /// they switch to [other]'s at the halfway point.
+  /// Interpolates numbers and paddings. [strings] and [errorBuilder] cannot be
+  /// interpolated, so they switch to [other]'s at the halfway point.
   @override
   MREFieldsTheme lerp(ThemeExtension<MREFieldsTheme>? other, double t) {
     if (other is! MREFieldsTheme) {
@@ -162,6 +170,7 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
         t,
       )!,
       strings: t < 0.5 ? strings : other.strings,
+      errorBuilder: t < 0.5 ? errorBuilder : other.errorBuilder,
     );
   }
 }

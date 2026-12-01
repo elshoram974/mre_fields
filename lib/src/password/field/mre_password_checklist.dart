@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_password_rules.dart';
+import '../validation/mre_password_evaluation.dart';
 import '../validation/mre_password_validators.dart';
 
 const double _checklistItemSpacing = 4;
@@ -12,7 +13,8 @@ const double _checklistIconSize = 16;
 /// are met as the user types.
 ///
 /// Shown automatically below `MREPasswordFormField` when `showChecklist: true`,
-/// or usable standalone next to any password input:
+/// or usable standalone next to any password input. Pass [builder] to render
+/// your own custom strength bar, chips, or layout from [MREPasswordEvaluation]:
 ///
 /// {@example /doc/snippets/password.dart#rules}
 ///
@@ -25,6 +27,7 @@ class MREPasswordChecklist extends StatelessWidget {
     this.rules = MREPasswordRules.strong,
     this.identity = const [],
     this.labelBuilder,
+    this.builder,
   });
 
   /// Current password text to evaluate.
@@ -39,20 +42,28 @@ class MREPasswordChecklist extends StatelessWidget {
   /// Optional label override per [MREPasswordError].
   final String Function(MREPasswordError rule)? labelBuilder;
 
+  /// Optional custom builder replacing the default vertical checklist rows.
+  final MREPasswordChecklistBuilder? builder;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final strings = MREFieldsTheme.of(context).strings;
-    final broken = password.isEmpty
-        ? rules.activeRules.toSet()
-        : rules.check(password, identity: identity).toSet();
+    final evaluation = MREPasswordValidators.evaluate(
+      password,
+      rules: rules,
+      identity: identity,
+      strings: strings,
+      labelBuilder: labelBuilder,
+    );
 
-    final items = [
-      ...rules.activeRules,
-      if (identity.isNotEmpty) MREPasswordError.containsIdentity,
-    ];
-    if (items.isEmpty) {
+    final custom = builder;
+    if (custom != null) {
+      return custom(context, evaluation);
+    }
+
+    if (evaluation.items.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -61,14 +72,10 @@ class MREPasswordChecklist extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: _checklistItemSpacing,
       children: [
-        for (final rule in items)
+        for (final item in evaluation.items)
           _ChecklistRow(
-            satisfied: password.isNotEmpty && !broken.contains(rule),
-            label:
-                labelBuilder?.call(rule) ??
-                (rule == MREPasswordError.tooShort
-                    ? strings.validation.tooShortFor(rules.minLength)
-                    : strings.passwordError(rule, rules: rules)),
+            satisfied: item.isSatisfied,
+            label: item.label,
             activeColor: scheme.primary,
             mutedColor: scheme.onSurfaceVariant,
             textStyle: theme.textTheme.bodySmall,

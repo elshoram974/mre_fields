@@ -31,6 +31,27 @@ extension MREPhoneErrorText on MREFieldsStrings {
 ///
 /// {@category Phone}
 abstract final class MREPhoneValidators {
+  /// Validates [input] directly without a widget and returns a localized error
+  /// message, or `null` when valid.
+  static String? check(
+    String input, {
+    MRECountry? country,
+    MRECountrySelection selection = const MRECountrySelection(),
+    Set<MREPhoneType>? allowedTypes,
+    bool required = true,
+    MREFieldsStrings strings = const MREFieldsStrings(),
+    String Function(MREPhoneError error)? errorText,
+  }) {
+    return valid(
+      country: country,
+      selection: selection,
+      allowedTypes: allowedTypes,
+      required: required,
+      strings: strings,
+      errorText: errorText,
+    )(input);
+  }
+
   /// A validator that accepts a valid phone number of any accepted country.
   ///
   /// A number without a dial code is read as a number of [country]. The message

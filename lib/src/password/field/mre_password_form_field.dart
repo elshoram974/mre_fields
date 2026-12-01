@@ -2,10 +2,13 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
+import '../../internal/mre_validation_observer.dart';
 import '../../text/field/mre_safe_text_editing_controller.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_password_rules.dart';
+import '../validation/mre_password_evaluation.dart';
 import '../validation/mre_password_validators.dart';
 import 'mre_password_checklist.dart';
 import 'mre_password_field.dart';
@@ -40,6 +43,10 @@ class MREPasswordFormField extends FormField<String> {
     String? hintText,
     String? helperText,
     String? errorText,
+    MREFieldErrorBuilder? errorBuilder,
+    bool showErrorText = true,
+    bool showErrorBorder = true,
+    ValueChanged<String?>? onValidationChanged,
     Widget? prefixIcon,
     Widget? suffixIcon,
     InputDecoration? decoration,
@@ -64,6 +71,8 @@ class MREPasswordFormField extends FormField<String> {
     Iterable<String> identity = const [],
     ValueGetter<String>? confirmOf,
     bool showChecklist = false,
+    MREPasswordChecklistBuilder? checklistBuilder,
+    ValueChanged<MREPasswordEvaluation>? onEvaluationChanged,
     FormFieldValidator<String>? validator,
     FormFieldSetter<String>? onSaved,
     VoidCallback? onReset,
@@ -100,6 +109,7 @@ class MREPasswordFormField extends FormField<String> {
       autovalidateMode: autovalidateMode,
       builder: (field) {
         final state = field as _MREPasswordFormFieldState;
+        final resolvedError = errorText ?? state.errorText;
         final input = MREPasswordField(
           controller: state._text,
           focusNode: focusNode,
@@ -115,7 +125,10 @@ class MREPasswordFormField extends FormField<String> {
           labelText: labelText,
           hintText: hintText,
           helperText: helperText,
-          errorText: errorText ?? state.errorText,
+          errorText: resolvedError,
+          errorBuilder: errorBuilder,
+          showErrorText: showErrorText,
+          showErrorBorder: showErrorBorder,
           prefixIcon: prefixIcon,
           suffixIcon: suffixIcon,
           decoration: decoration,
@@ -139,24 +152,49 @@ class MREPasswordFormField extends FormField<String> {
           isNewPassword: isNewPassword,
           autofillHints: autofillHints,
         );
-        if (!showChecklist) {
-          return input;
-        }
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: _checklistTopGap,
-          children: [
-            input,
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: state._text,
-              builder: (context, value, _) => MREPasswordChecklist(
-                password: value.text,
+        final needsChecklist = showChecklist || checklistBuilder != null;
+        final Widget body;
+        if (!needsChecklist && onEvaluationChanged == null) {
+          body = input;
+        } else {
+          body = ValueListenableBuilder<TextEditingValue>(
+            valueListenable: state._text,
+            builder: (context, value, _) {
+              final evaluation = MREPasswordValidators.evaluate(
+                value.text,
                 rules: effectiveRules,
                 identity: identity,
-              ),
-            ),
-          ],
+                confirmWith: confirmOf?.call(),
+                strings: MREFieldsTheme.of(context).strings,
+              );
+              final content = !needsChecklist
+                  ? input
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: _checklistTopGap,
+                      children: [
+                        input,
+                        MREPasswordChecklist(
+                          password: value.text,
+                          rules: effectiveRules,
+                          identity: identity,
+                          builder: checklistBuilder,
+                        ),
+                      ],
+                    );
+              return MREValidationObserver<MREPasswordEvaluation>(
+                value: evaluation,
+                onChanged: onEvaluationChanged,
+                child: content,
+              );
+            },
+          );
+        }
+        return MREValidationObserver<String?>(
+          value: resolvedError,
+          onChanged: onValidationChanged,
+          child: body,
         );
       },
     );

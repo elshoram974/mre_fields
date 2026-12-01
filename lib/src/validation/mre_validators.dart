@@ -200,4 +200,39 @@ abstract final class MREValidators {
       return null;
     };
   }
+
+  /// Whether [value] is a syntactically valid email address, with no widget.
+  static bool isEmail(String value) {
+    final trimmed = value.trim();
+    return trimmed.isNotEmpty && _emailPattern.hasMatch(trimmed);
+  }
+
+  /// Whether [value] is a valid `http`/`https` URL with a domain host.
+  static bool isUrl(String value, {bool requireHttps = false}) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return false;
+    final uri = Uri.tryParse(trimmed);
+    final validScheme =
+        uri != null &&
+        (uri.scheme == 'https' || (!requireHttps && uri.scheme == 'http'));
+    return validScheme && uri.host.isNotEmpty && uri.host.contains('.');
+  }
+
+  /// Evaluates [validators] directly on [value] (for example inside a BLoC,
+  /// Cubit, or controller) and returns the first error message, or `null`.
+  static String? check<T>(T? value, List<FormFieldValidator<T>> validators) {
+    return all<T>(validators)(value);
+  }
+
+  /// Evaluates every rule in [validators] on [value] and returns all failing
+  /// error messages in order (empty when [value] passes every rule).
+  static List<String> checkAll<T>(
+    T? value,
+    List<FormFieldValidator<T>> validators,
+  ) {
+    return [
+      for (final validator in validators)
+        if (validator(value) case final String error) error,
+    ];
+  }
 }

@@ -16,6 +16,7 @@ export 'src/phone/model/mre_phone_type.dart';
 export 'src/phone/picker/mre_country_picker.dart';
 export 'src/phone/picker/mre_country_picker_body.dart';
 export 'src/phone/validation/mre_phone_validators.dart';
+export 'src/theme/mre_field_error_builder.dart';
 export 'src/theme/mre_fields_strings.dart';
 export 'src/theme/mre_validation_strings.dart';
 export 'src/theme/mre_fields_theme.dart';

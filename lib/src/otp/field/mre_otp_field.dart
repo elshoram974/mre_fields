@@ -3,11 +3,11 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_otp_digits.dart';
 import '../model/mre_sms_otp_reader.dart';
 import 'mre_otp_backing_input.dart';
-import 'mre_otp_cell.dart';
 import 'mre_otp_sms_session.dart';
 
 /// One-time code / PIN input with always-LTR cells, full-code paste,
@@ -31,6 +31,9 @@ class MREOtpField extends StatefulWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.errorBuilder,
+    this.showErrorText = true,
+    this.showErrorBorder = true,
     this.onChanged,
     this.onCompleted,
     this.focusNode,
@@ -93,6 +96,17 @@ class MREOtpField extends StatefulWidget {
 
   /// Optional error message shown below the cells.
   final String? errorText;
+
+  /// Custom builder for [errorText]. Overrides `MREFieldsTheme.errorBuilder`.
+  final MREFieldErrorBuilder? errorBuilder;
+
+  /// Whether to render the error caption below the cells when [errorText] is
+  /// non-empty.
+  final bool showErrorText;
+
+  /// Whether to highlight the cells and label in the error color when
+  /// [errorText] is non-empty.
+  final bool showErrorBorder;
 
   /// Called whenever the normalized code changes.
   final ValueChanged<String>? onChanged;
@@ -302,12 +316,33 @@ class _MREOtpFieldState extends State<MREOtpField> {
     final mreTheme = MREFieldsTheme.of(context);
     final radius = widget.borderRadius ?? mreTheme.fieldBorderRadius;
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final errorBorder = hasError && widget.showErrorBorder;
+    final customErrorBuilder = widget.errorBuilder ?? mreTheme.errorBuilder;
     final code = _text.text;
     final activeIndex = _focus.hasFocus && !widget.readOnly
         ? (_text.selection.isValid
               ? _text.selection.extentOffset.clamp(0, widget.length - 1)
               : code.length.clamp(0, widget.length - 1))
         : -1;
+
+    Widget? caption;
+    if (hasError && widget.showErrorText) {
+      caption = customErrorBuilder != null
+          ? customErrorBuilder(context, widget.errorText!)
+          : Text(
+              widget.errorText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            );
+    } else if (!hasError && widget.helperText != null) {
+      caption = Text(
+        widget.helperText!,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
 
     return Semantics(
       textField: true,
@@ -325,93 +360,38 @@ class _MREOtpFieldState extends State<MREOtpField> {
             Text(
               widget.labelText!,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: hasError
+                color: errorBorder
                     ? theme.colorScheme.error
                     : theme.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: MREOtpField._captionGap),
           ],
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final maxW = constraints.maxWidth.isFinite
-                  ? constraints.maxWidth
-                  : widget.length * widget.cellWidth +
-                        (widget.length - 1) * widget.spacing;
-              var gap = widget.spacing;
-              var boxWidth = widget.cellWidth;
-              final needed =
-                  widget.length * boxWidth + (widget.length - 1) * gap;
-              if (needed > maxW && widget.length > 0) {
-                gap = math.min(gap, MREOtpField._minSpacing);
-                final availableForCells = math.max(
-                  0.0,
-                  maxW - (widget.length - 1) * gap,
-                );
-                boxWidth = availableForCells / widget.length;
-              }
-
-              return Stack(
-                alignment: Alignment.centerLeft,
-                children: [
-                  // Hidden backing TextField for keyboard, paste, and OS SMS autofill.
-                  Positioned.fill(
-                    child: Opacity(
-                      opacity: 0,
-                      child: IgnorePointer(
-                        child: MREOtpBackingInput(
-                          controller: _text,
-                          focusNode: _focus,
-                          length: widget.length,
-                          mode: widget.mode,
-                          enabled: widget.enabled,
-                          readOnly: widget.readOnly,
-                          autofocus: widget.autofocus,
-                          autofillHints: widget.autofillHints,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < widget.length; i++) ...[
-                          if (i > 0) SizedBox(width: gap),
-                          MREOtpCell(
-                            character: i < code.length
-                                ? (widget.obscureText
-                                      ? widget.obscuringCharacter
-                                      : code[i])
-                                : '',
-                            isFocused: i == activeIndex,
-                            hasError: hasError,
-                            enabled: widget.enabled,
-                            width: boxWidth,
-                            height: widget.cellHeight,
-                            borderRadius: radius,
-                            textStyle: widget.style,
-                            onTap: () => _focusAt(i),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
+          MREOtpCellsRow(
+            controller: _text,
+            focusNode: _focus,
+            code: code,
+            length: widget.length,
+            mode: widget.mode,
+            obscureText: widget.obscureText,
+            obscuringCharacter: widget.obscuringCharacter,
+            activeIndex: activeIndex,
+            hasError: errorBorder,
+            enabled: widget.enabled,
+            readOnly: widget.readOnly,
+            autofocus: widget.autofocus,
+            cellWidth: widget.cellWidth,
+            cellHeight: widget.cellHeight,
+            spacing: widget.spacing,
+            minSpacing: MREOtpField._minSpacing,
+            borderRadius: radius,
+            textStyle: widget.style,
+            autofillHints: widget.autofillHints,
+            onCellTap: _focusAt,
           ),
-          if (hasError || widget.helperText != null) ...[
+          if (caption != null) ...[
             const SizedBox(height: MREOtpField._captionGap),
-            Text(
-              hasError ? widget.errorText! : widget.helperText!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: hasError
-                    ? theme.colorScheme.error
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
+            caption,
           ],
         ],
       ),

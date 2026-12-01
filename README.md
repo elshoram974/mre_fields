@@ -27,9 +27,11 @@ images**. Everything uses your own `ThemeData` and can be translated.
   **SMS User Consent** *"Allow"* sheet (no `READ_SMS` permission needed), WebOTP
   in browsers, and `AutofillHints.oneTimeCode` keyboard autofill on iOS and Android.
 - **Password creation rules & full form validation.** `MREPasswordRules.strong`,
-  live `MREPasswordChecklist`, `confirmOf` matching, `MREValidators` (`required`,
-  `email`, `url`, `length`, `pattern`, `match`, `all`), and `MREAutofillKind` /
-  `MREAutofillScope`.
+  live `MREPasswordChecklist` (or custom `checklistBuilder`), `confirmOf`
+  matching, `MREValidators`, custom `errorBuilder` (per-field or global on
+  `MREFieldsTheme`), callback-only validation (`onValidationChanged` +
+  `showErrorText: false`), headless validators (`check`, `checkAll`, `evaluate`),
+  and `MREAutofillKind` / `MREAutofillScope`.
 - **One theme, one place for texts.** Radius and padding for every field in one
   spot, every text and error message replaceable for translation.
 - **Pieces you can use alone.** The rules are plain functions and classes:
@@ -40,7 +42,7 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.6.0
+  mre_fields: ^0.7.0
 ```
 
 ```dart

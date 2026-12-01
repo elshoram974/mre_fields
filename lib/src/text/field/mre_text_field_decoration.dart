@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../../theme/mre_window_size.dart';
 import 'mre_field_clear_button.dart';
+import 'mre_text_composer.dart';
 import 'mre_text_field.dart';
 
 /// Returns [border] with [radius] when it is an outline border; any other
@@ -108,22 +109,83 @@ InputDecoration buildMRETextFieldDecoration({
     onClear: onClear,
     clearTooltip: field.clearTooltip ?? tokens.strings.clearTooltip,
   );
-  final merged = (field.decoration ?? const InputDecoration()).copyWith(
+  final base = field.decoration ?? const InputDecoration();
+  final rawError = field.errorText;
+  final hasError = rawError != null && rawError.isNotEmpty;
+  final useCustomOrHiddenError =
+      hasError &&
+      (!field.showErrorText ||
+          (field.errorBuilder ?? tokens.errorBuilder) != null);
+
+  InputDecoration merged = base.copyWith(
     hintText: field.hintText,
     labelText: field.labelText,
     label: field.label,
     helperText: field.helperText,
-    errorText: field.errorText,
     prefixIcon: field.prefixIcon,
     prefix: field.prefix,
     suffix: field.suffix,
     suffixIcon: effectiveSuffix,
   );
+  if (hasError) {
+    if (!useCustomOrHiddenError) {
+      merged = merged.copyWith(errorText: rawError);
+    } else if (field.showErrorBorder) {
+      merged = merged.copyWith(error: const SizedBox.shrink());
+    }
+  }
   return resolveMRETextFieldDecoration(
     base: merged,
     theme: theme,
     size: size,
     borderRadius: field.borderRadius,
     contentPadding: field.contentPadding,
+  );
+}
+
+/// Default adaptive selection toolbar for `MRETextField`.
+@internal
+Widget buildMREDefaultContextMenu(
+  BuildContext context,
+  EditableTextState state,
+) => AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
+
+/// Wraps [child] in [MRETextComposer] when [attachments] are active, and
+/// appends any custom `errorBuilder` widget underneath.
+@internal
+Widget wrapMRETextFieldSurface({
+  required BuildContext context,
+  required MRETextField field,
+  required MREFieldsTheme tokens,
+  required InputDecoration decoration,
+  required FocusNode focusNode,
+  required Widget? attachments,
+  required Widget child,
+}) {
+  final composed = attachments == null
+      ? child
+      : MRETextComposer(
+          decoration: decoration.copyWith(enabled: field.enabled),
+          focusNode: focusNode,
+          attachments: attachments,
+          expands: field.expands,
+          child: child,
+        );
+  final rawError = field.errorText;
+  final builder = field.errorBuilder ?? tokens.errorBuilder;
+  if (rawError == null ||
+      rawError.isEmpty ||
+      !field.showErrorText ||
+      builder == null) {
+    return composed;
+  }
+  return Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      composed,
+      if (!field.showErrorBorder) const SizedBox(height: 6),
+      builder(context, rawError),
+    ],
   );
 }

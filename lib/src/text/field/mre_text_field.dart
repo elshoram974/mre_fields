@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../attachments/paste/mre_image_paste_behavior.dart';
 import '../../attachments/paste/mre_image_paste_scope.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../../theme/mre_window_size.dart';
 import '../../internal/mre_owned.dart';
@@ -11,7 +12,6 @@ import 'mre_debouncer.dart';
 import 'mre_safe_text_editing_controller.dart';
 import 'mre_suggestion_keyboard.dart';
 import 'mre_text_field_decoration.dart';
-import 'mre_text_composer.dart';
 import 'mre_text_field_flags.dart';
 import 'mre_text_field_suggestions.dart';
 
@@ -56,6 +56,9 @@ class MRETextField extends StatefulWidget {
     this.label,
     this.helperText,
     this.errorText,
+    this.errorBuilder,
+    this.showErrorText = true,
+    this.showErrorBorder = true,
     this.prefixIcon,
     this.suffixIcon,
     this.prefix,
@@ -125,6 +128,17 @@ class MRETextField extends StatefulWidget {
 
   /// Error shown under the field. Form variants use this to display validation.
   final String? errorText;
+
+  /// Custom builder for [errorText]. Overrides `MREFieldsTheme.errorBuilder`.
+  final MREFieldErrorBuilder? errorBuilder;
+
+  /// Whether to render the error caption below the input when [errorText] is
+  /// non-empty. Set `false` when displaying errors elsewhere via a callback.
+  final bool showErrorText;
+
+  /// Whether to switch the input border to its error style when [errorText] is
+  /// non-empty.
+  final bool showErrorBorder;
 
   /// Widget before the input, inside the border.
   final Widget? prefixIcon;
@@ -342,13 +356,8 @@ class _MRETextFieldState extends State<MRETextField> {
   }
 
   void _onFocusChanged() {
-    if (!_focusNode.hasFocus) {
-      _suggestionKeys.reset();
-      return;
-    }
-    if (!widget.selectTextOnFocus) {
-      return;
-    }
+    if (!_focusNode.hasFocus) return _suggestionKeys.reset();
+    if (!widget.selectTextOnFocus) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _focusNode.hasFocus) {
         _text.selection = TextSelection(
@@ -362,13 +371,10 @@ class _MRETextFieldState extends State<MRETextField> {
   void _emitChanged(String value) {
     widget.onChanged?.call(value);
     final debounced = widget.onChangedDebounced;
-    if (debounced != null && widget.enabled && !widget.readOnly) {
-      _debouncer.run(() {
-        if (mounted && widget.enabled && !widget.readOnly) {
-          debounced(value);
-        }
-      });
-    }
+    if (debounced == null || !widget.enabled || widget.readOnly) return;
+    _debouncer.run(() {
+      if (mounted && widget.enabled && !widget.readOnly) debounced(value);
+    });
   }
 
   /// Sets the text once the frame is built, because the controller notifies
@@ -484,10 +490,10 @@ class _MRETextFieldState extends State<MRETextField> {
       keyboardType: widget.keyboardType ?? widget.autofillKind?.keyboardType,
       inputFormatters: widget.inputFormatters,
       textCapitalization:
-          widget.textCapitalization == TextCapitalization.none &&
-              widget.autofillKind != null
-          ? widget.autofillKind!.capitalization
-          : widget.textCapitalization,
+          widget.autofillKind?.resolveCapitalization(
+            widget.textCapitalization,
+          ) ??
+          widget.textCapitalization,
       autofillHints: widget.enabled && !widget.readOnly
           ? (widget.autofillHints ?? widget.autofillKind?.hints)
           : null,
@@ -503,17 +509,15 @@ class _MRETextFieldState extends State<MRETextField> {
       mouseCursor: widget.mouseCursor,
       contentInsertionConfiguration: hooks.contentInsertionConfiguration,
       contextMenuBuilder:
-          hooks.contextMenuBuilder ??
-          (context, state) => AdaptiveTextSelectionToolbar.editableText(
-            editableTextState: state,
-          ),
+          hooks.contextMenuBuilder ?? buildMREDefaultContextMenu,
     );
-    if (attachments == null) return field;
-    return MRETextComposer(
-      decoration: decoration.copyWith(enabled: widget.enabled),
+    return wrapMRETextFieldSurface(
+      context: context,
+      field: widget,
+      tokens: tokens,
+      decoration: decoration,
       focusNode: _focusNode,
       attachments: attachments,
-      expands: widget.expands,
       child: field,
     );
   }

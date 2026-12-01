@@ -60,6 +60,25 @@ abstract final class MREOtpValidators {
     return null;
   }
 
+  /// Validates [input] directly without a widget and returns a localized error
+  /// message, or `null` when valid.
+  static String? validate(
+    String input, {
+    int length = 6,
+    MREOtpMode mode = MREOtpMode.digitsOnly,
+    bool required = true,
+    MREFieldsStrings strings = const MREFieldsStrings(),
+    String Function(MREOtpError error)? errorText,
+  }) {
+    return valid(
+      length: length,
+      mode: mode,
+      required: required,
+      strings: strings,
+      errorText: errorText,
+    )(input);
+  }
+
   /// Form validator for an OTP / PIN string of [length].
   static FormFieldValidator<String> valid({
     int length = 6,

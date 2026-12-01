@@ -115,6 +115,16 @@ enum MREAutofillKind {
     MREAutofillKind.creditCardNumber => false,
     _ => true,
   };
+
+  /// Resolves capitalization against an explicit [value].
+  TextCapitalization resolveCapitalization(TextCapitalization value) =>
+      value == TextCapitalization.none ? capitalization : value;
+
+  /// Resolves autofill hints when editable.
+  Iterable<String>? resolveHints(
+    Iterable<String>? explicit, {
+    required bool editable,
+  }) => editable ? (explicit ?? hints) : null;
 }
 
 /// Finishes the current platform autofill session so password managers and

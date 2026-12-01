@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-01
+
+### Added
+- **Custom validation presentation (`errorBuilder`, `showErrorText`, `showErrorBorder`).**
+  - Added `MREFieldErrorBuilder` on `MREFieldsTheme.errorBuilder` (app-wide) and
+    on every field and form field (`MRETextField`, `MRETextFormField`,
+    `MREPhoneField`, `MREPhoneFormField`, `MREAmountField`, `MREAmountFormField`,
+    `MREOtpField`, `MREOtpFormField`, `MREPasswordField`, `MREPasswordFormField`)
+    so apps can render custom error banners, pills, or rows while keeping input
+    error borders intact.
+  - Added `showErrorText` and `showErrorBorder` flags across all fields so apps
+    can hide the built-in Material error caption (and optionally the red border)
+    when displaying validation errors elsewhere.
+- **Validation & rule-evaluation callbacks (`onValidationChanged`, `onEvaluationChanged`, `checklistBuilder`).**
+  - Added `onValidationChanged` (`ValueChanged<String?>?`) on all `*FormField`
+    widgets (`MRETextFormField`, `MREPhoneFormField`, `MREAmountFormField`,
+    `MREOtpFormField`, `MREPasswordFormField`) to stream live validation error
+    changes (`null` when valid) into BLoCs, Cubits, or external banners.
+  - Added `MREPasswordEvaluation`, `MREPasswordRuleStatus`, and
+    `MREPasswordChecklistBuilder` (`checklistBuilder` on `MREPasswordFormField`
+    and `builder` on `MREPasswordChecklist`, plus `onEvaluationChanged`) exposing
+    per-rule satisfaction and `0.0..1.0` `progress` for custom strength meters.
+- **Headless validation outside fields.**
+  - Added `MREValidators.isEmail`, `MREValidators.isUrl`, `MREValidators.check`,
+    and `MREValidators.checkAll` for direct validation in BLoCs, Cubits,
+    services, or tests with no widget on screen.
+  - Added `MREPhoneValidators.check`, `MREAmountValidators.check`,
+    `MREOtpValidators.validate`, `MREPasswordValidators.check`, and
+    `MREPasswordValidators.evaluate` so every domain validator works standalone
+    outside `mre_fields` widgets.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

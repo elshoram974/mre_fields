@@ -2,6 +2,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
+import '../../internal/mre_validation_observer.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_otp_digits.dart';
@@ -29,6 +31,10 @@ class MREOtpFormField extends FormField<String> {
     String? labelText,
     String? helperText,
     String? errorText,
+    MREFieldErrorBuilder? errorBuilder,
+    bool showErrorText = true,
+    bool showErrorBorder = true,
+    ValueChanged<String?>? onValidationChanged,
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onCompleted,
     FocusNode? focusNode,
@@ -77,34 +83,42 @@ class MREOtpFormField extends FormField<String> {
       autovalidateMode: autovalidateMode,
       builder: (field) {
         final state = field as _MREOtpFormFieldState;
-        return MREOtpField(
-          controller: state._text,
-          length: length,
-          mode: mode,
-          obscureText: obscureText,
-          obscuringCharacter: obscuringCharacter,
-          labelText: labelText,
-          helperText: helperText,
-          errorText: errorText ?? state.errorText,
-          onChanged: (val) {
-            if (state._resetting) return;
-            state.didChange(val);
-            onChanged?.call(val);
-          },
-          onCompleted: onCompleted,
-          focusNode: focusNode,
-          style: style,
-          borderRadius: borderRadius,
-          cellWidth: cellWidth,
-          cellHeight: cellHeight,
-          spacing: spacing,
-          enabled: enabled,
-          readOnly: readOnly,
-          autofocus: autofocus,
-          enableSmsAutofill: enableSmsAutofill,
-          smsSenderPhoneNumber: smsSenderPhoneNumber,
-          smsReader: smsReader,
-          autofillHints: autofillHints,
+        final resolvedError = errorText ?? state.errorText;
+        return MREValidationObserver<String?>(
+          value: resolvedError,
+          onChanged: onValidationChanged,
+          child: MREOtpField(
+            controller: state._text,
+            length: length,
+            mode: mode,
+            obscureText: obscureText,
+            obscuringCharacter: obscuringCharacter,
+            labelText: labelText,
+            helperText: helperText,
+            errorText: resolvedError,
+            errorBuilder: errorBuilder,
+            showErrorText: showErrorText,
+            showErrorBorder: showErrorBorder,
+            onChanged: (val) {
+              if (state._resetting) return;
+              state.didChange(val);
+              onChanged?.call(val);
+            },
+            onCompleted: onCompleted,
+            focusNode: focusNode,
+            style: style,
+            borderRadius: borderRadius,
+            cellWidth: cellWidth,
+            cellHeight: cellHeight,
+            spacing: spacing,
+            enabled: enabled,
+            readOnly: readOnly,
+            autofocus: autofocus,
+            enableSmsAutofill: enableSmsAutofill,
+            smsSenderPhoneNumber: smsSenderPhoneNumber,
+            smsReader: smsReader,
+            autofillHints: autofillHints,
+          ),
         );
       },
     );

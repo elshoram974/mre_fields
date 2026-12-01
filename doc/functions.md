@@ -16,10 +16,11 @@ view model, a report, a validator or a test, with no widget on screen.
 | `MREAttachmentsController` | class | Holds, adds, removes and replaces images, and notifies |
 | `MREImagePasteBehavior` and its three subclasses | classes | The rules for limits and callbacks |
 | `MREClipboardImageReader` | interface | Reads the clipboard; fake it in tests |
-| `MREValidators` | class | Composable `required`, `email`, `url`, `minLength`, `maxLength`, `length`, `pattern`, `match`, `all` validators |
-| `MREPasswordRules` | class | Checks password length, character classes, whitespace, common passwords, and identity match |
+| `MREValidators` (`isEmail`, `isUrl`, `check`, `checkAll`) | class | Composable & headless string validators with zero widget needed |
+| `MREPasswordRules`, `MREPasswordValidators.evaluate` | classes | Headless password rule checking, localized checklist statuses, and `0..1` strength progress |
+| `MREPhoneValidators.check`, `MREAmountValidators.check`, `MREOtpValidators.validate` | functions | Direct localized validation of phone numbers, amounts, and OTP codes outside fields |
 | `mreExtractOtpFromSms(message, length:, mode:)` | function | Extracts an OTP token from a full SMS body (ASCII, Arabic-Indic, Persian digits) |
-| `MREFieldsTheme`, `MREFieldsStrings`, `MREValidationStrings`, `MREWindowSize` | classes | Tokens and texts; `windowSizeFor(width)` classifies a width |
+| `MREFieldsTheme`, `MREFieldsStrings`, `MREValidationStrings`, `MREWindowSize` | classes | Tokens, texts, global `errorBuilder`, and width classification |
 
 ## Text direction
 

@@ -2,6 +2,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
+import '../../internal/mre_validation_observer.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_amount_value.dart';
@@ -38,6 +40,10 @@ class MREAmountFormField extends FormField<MREAmountValue> {
     String? hintText,
     String? helperText,
     String? errorText,
+    MREFieldErrorBuilder? errorBuilder,
+    bool showErrorText = true,
+    bool showErrorBorder = true,
+    ValueChanged<String?>? onValidationChanged,
     InputDecoration? decoration,
     ValueChanged<MREAmountValue>? onChanged,
     ValueChanged<MREAmountValue>? onFieldSubmitted,
@@ -88,43 +94,51 @@ class MREAmountFormField extends FormField<MREAmountValue> {
       autovalidateMode: autovalidateMode,
       builder: (field) {
         final state = field as _MREAmountFormFieldState;
-        return MREAmountField(
-          controller: state._amount,
-          decimalDigits: decimalDigits,
-          allowNegative: allowNegative,
-          allowZero: allowZero,
-          min: min,
-          max: max,
-          groupThousands: groupThousands,
-          groupSeparator: groupSeparator,
-          decimalSeparator: decimalSeparator,
-          currencyPrefix: currencyPrefix,
-          currencySuffix: currencySuffix,
-          prefixIcon: prefixIcon,
-          suffixIcon: suffixIcon,
-          labelText: labelText,
-          hintText: hintText,
-          helperText: helperText,
-          errorText: errorText ?? state.errorText,
-          decoration: decoration,
-          onChanged: (val) {
-            if (state._resetting) return;
-            state.didChange(val);
-            onChanged?.call(val);
-          },
-          onFieldSubmitted: onFieldSubmitted,
-          focusNode: focusNode,
-          textInputAction: textInputAction,
-          style: style,
-          textAlign: textAlign,
-          borderRadius: borderRadius,
-          contentPadding: contentPadding,
-          enabled: enabled,
-          readOnly: readOnly,
-          autofocus: autofocus,
-          showClearButton: showClearButton,
-          selectTextOnFocus: selectTextOnFocus,
-          autofillHints: autofillHints,
+        final resolvedError = errorText ?? state.errorText;
+        return MREValidationObserver<String?>(
+          value: resolvedError,
+          onChanged: onValidationChanged,
+          child: MREAmountField(
+            controller: state._amount,
+            decimalDigits: decimalDigits,
+            allowNegative: allowNegative,
+            allowZero: allowZero,
+            min: min,
+            max: max,
+            groupThousands: groupThousands,
+            groupSeparator: groupSeparator,
+            decimalSeparator: decimalSeparator,
+            currencyPrefix: currencyPrefix,
+            currencySuffix: currencySuffix,
+            prefixIcon: prefixIcon,
+            suffixIcon: suffixIcon,
+            labelText: labelText,
+            hintText: hintText,
+            helperText: helperText,
+            errorText: resolvedError,
+            errorBuilder: errorBuilder,
+            showErrorText: showErrorText,
+            showErrorBorder: showErrorBorder,
+            decoration: decoration,
+            onChanged: (val) {
+              if (state._resetting) return;
+              state.didChange(val);
+              onChanged?.call(val);
+            },
+            onFieldSubmitted: onFieldSubmitted,
+            focusNode: focusNode,
+            textInputAction: textInputAction,
+            style: style,
+            textAlign: textAlign,
+            borderRadius: borderRadius,
+            contentPadding: contentPadding,
+            enabled: enabled,
+            readOnly: readOnly,
+            autofocus: autofocus,
+            showClearButton: showClearButton,
+            selectTextOnFocus: selectTextOnFocus,
+            autofillHints: autofillHints,
+          ),
         );
       },
     );

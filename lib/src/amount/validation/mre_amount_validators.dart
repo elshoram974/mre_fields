@@ -25,6 +25,35 @@ extension MREAmountErrorText on MREFieldsStrings {
 ///
 /// {@category Amount}
 abstract final class MREAmountValidators {
+  /// Validates [input] directly without a widget and returns a localized error
+  /// message, or `null` when valid.
+  static String? check(
+    String input, {
+    int decimalDigits = 2,
+    bool required = true,
+    bool allowNegative = false,
+    bool allowZero = true,
+    double? min,
+    double? max,
+    String groupSeparator = ',',
+    String decimalSeparator = '.',
+    MREFieldsStrings strings = const MREFieldsStrings(),
+    String Function(MREAmountError error)? errorText,
+  }) {
+    return valid(
+      decimalDigits: decimalDigits,
+      required: required,
+      allowNegative: allowNegative,
+      allowZero: allowZero,
+      min: min,
+      max: max,
+      groupSeparator: groupSeparator,
+      decimalSeparator: decimalSeparator,
+      strings: strings,
+      errorText: errorText,
+    )(input);
+  }
+
   /// Validates a formatted or raw amount string.
   static FormFieldValidator<String> valid({
     int decimalDigits = 2,

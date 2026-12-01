@@ -58,6 +58,30 @@ Widget passwordRulesForm(
   return form;
 }
 
+/// Custom strength meter UI and live evaluation callback.
+Widget customPasswordChecklist(
+  ValueChanged<MREPasswordEvaluation> onEvaluation,
+) {
+  // #region custom_checklist
+  final field = MREPasswordFormField(
+    labelText: 'Create password',
+    isNewPassword: true,
+    rules: MREPasswordRules.strong,
+    onEvaluationChanged: onEvaluation,
+    checklistBuilder: (context, eval) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        LinearProgressIndicator(value: eval.progress),
+        Text('${eval.satisfiedCount} / ${eval.totalCount} requirements met'),
+      ],
+    ),
+  );
+  // #endregion custom_checklist
+
+  return field;
+}
+
 /// Standalone visibility toggle button.
 Widget standaloneToggle(bool obscured, VoidCallback toggle) {
   // #region toggle

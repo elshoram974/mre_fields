@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../internal/mre_owned.dart';
+import '../../internal/mre_validation_observer.dart';
+import '../../theme/mre_field_error_builder.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
@@ -33,6 +35,10 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     String? hintText,
     String? helperText,
     String? errorText,
+    MREFieldErrorBuilder? errorBuilder,
+    bool showErrorText = true,
+    bool showErrorBorder = true,
+    ValueChanged<String?>? onValidationChanged,
     InputDecoration? decoration,
     ValueChanged<MREPhoneNumber>? onChanged,
     ValueChanged<MRECountry>? onCountryChanged,
@@ -89,40 +95,48 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
       autovalidateMode: autovalidateMode,
       builder: (field) {
         final state = field as _MREPhoneFormFieldState;
-        return MREPhoneField(
-          controller: state._phone,
-          initialCountry: initialCountry,
-          selection: selection,
-          labelText: labelText,
-          hintText: hintText,
-          helperText: helperText,
-          errorText: errorText ?? state.errorText,
-          decoration: decoration,
-          onChanged: (number) {
-            if (state._resetting) return;
-            state.didChange(number);
-            onChanged?.call(number);
-          },
-          onCountryChanged: onCountryChanged,
-          enabled: enabled,
-          readOnly: readOnly,
-          autofocus: autofocus,
-          focusNode: focusNode,
-          textInputAction: textInputAction,
-          onFieldSubmitted: onFieldSubmitted,
-          style: style,
-          borderRadius: borderRadius,
-          contentPadding: contentPadding,
-          showClearButton: showClearButton,
-          showFlags: showFlags,
-          countryNameBuilder: countryNameBuilder,
-          pickerTitle: pickerTitle,
-          pickerSearchHint: pickerSearchHint,
-          pickerEmptyText: pickerEmptyText,
-          useCountryExampleHint: useCountryExampleHint,
-          formatAsYouType: formatAsYouType,
-          allowedTypes: allowedTypes,
-          autofillHints: autofillHints,
+        final resolvedError = errorText ?? state.errorText;
+        return MREValidationObserver<String?>(
+          value: resolvedError,
+          onChanged: onValidationChanged,
+          child: MREPhoneField(
+            controller: state._phone,
+            initialCountry: initialCountry,
+            selection: selection,
+            labelText: labelText,
+            hintText: hintText,
+            helperText: helperText,
+            errorText: resolvedError,
+            errorBuilder: errorBuilder,
+            showErrorText: showErrorText,
+            showErrorBorder: showErrorBorder,
+            decoration: decoration,
+            onChanged: (number) {
+              if (state._resetting) return;
+              state.didChange(number);
+              onChanged?.call(number);
+            },
+            onCountryChanged: onCountryChanged,
+            enabled: enabled,
+            readOnly: readOnly,
+            autofocus: autofocus,
+            focusNode: focusNode,
+            textInputAction: textInputAction,
+            onFieldSubmitted: onFieldSubmitted,
+            style: style,
+            borderRadius: borderRadius,
+            contentPadding: contentPadding,
+            showClearButton: showClearButton,
+            showFlags: showFlags,
+            countryNameBuilder: countryNameBuilder,
+            pickerTitle: pickerTitle,
+            pickerSearchHint: pickerSearchHint,
+            pickerEmptyText: pickerEmptyText,
+            useCountryExampleHint: useCountryExampleHint,
+            formatAsYouType: formatAsYouType,
+            allowedTypes: allowedTypes,
+            autofillHints: autofillHints,
+          ),
         );
       },
     );

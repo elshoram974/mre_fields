@@ -51,6 +51,31 @@ final form = MREAutofillScope(
 symbols, whitespace rejection, common breached passwords (`mreCommonPasswords`),
 and similarity against `identity` (such as the user's email or username).
 
+## Custom checklist UI, callbacks & headless evaluation
+
+Replace the default checklist with your own strength bar or chips via
+`checklistBuilder`, listen to live `MREPasswordEvaluation` updates via
+`onEvaluationChanged`, or call `MREPasswordValidators.evaluate(password)`
+directly inside a Cubit/BLoC with no widget on screen:
+
+<!-- snippet: custom_checklist -->
+```dart
+final field = MREPasswordFormField(
+  labelText: 'Create password',
+  isNewPassword: true,
+  rules: MREPasswordRules.strong,
+  onEvaluationChanged: onEvaluation,
+  checklistBuilder: (context, eval) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 6,
+    children: [
+      LinearProgressIndicator(value: eval.progress),
+      Text('${eval.satisfiedCount} / ${eval.totalCount} requirements met'),
+    ],
+  ),
+);
+```
+
 ## Sign-in validation
 
 For sign-in screens where you only want non-empty or minimum-length checks

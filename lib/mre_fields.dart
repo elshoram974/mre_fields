@@ -37,7 +37,7 @@
 /// ## Topics
 ///
 ///  * **Theme**: [MREFieldsTheme], [MREFieldsStrings], [MREValidationStrings],
-///    [MREWindowSize].
+///    [MREFieldErrorBuilder], [MREWindowSize].
 ///  * **Text**: [detectTextDirection], [detectStrongTextDirection],
 ///    [MREAutoText], [MREAutoDirectionText], [MRETextDirection],
 ///    [MREDirectionalWidget], [safeDisplayText].
@@ -45,7 +45,8 @@
 ///    [MREAutofillScope], [mreFinishAutofill], [MRESuggestionBar],
 ///    [MREFieldClearButton], [MRESafeTextEditingController], [MREDebouncer],
 ///    [mreFilterSuggestions].
-///  * **Validation**: [MREValidators], [MREValidationStrings].
+///  * **Validation**: [MREValidators], [MREValidationStrings],
+///    [MREFieldErrorBuilder].
 ///  * **Phone**: [MREPhoneField], [MREPhoneFormField], [MREPhoneController], [MREPhoneNumber],
 ///    [MREPhoneError], [MREPhoneType], [MREPhoneValidators], [MRECountrySelection],
 ///    [MRECountry], [MRECountries], [showMRECountryPicker],
@@ -59,8 +60,9 @@
 ///    [MREPlatformSmsOtpReader], [MREOtpInputFormatter], [mreNormalizeOtpInput],
 ///    [mreExtractOtpFromSms].
 ///  * **Password**: [MREPasswordField], [MREPasswordFormField],
-///    [MREPasswordRules], [MREPasswordError], [MREPasswordValidators],
-///    [MREPasswordErrorText], [MREPasswordChecklist],
+///    [MREPasswordRules], [MREPasswordError], [MREPasswordEvaluation],
+///    [MREPasswordRuleStatus], [MREPasswordChecklistBuilder],
+///    [MREPasswordValidators], [MREPasswordErrorText], [MREPasswordChecklist],
 ///    [MREPasswordVisibilityButton], [mreCommonPasswords].
 ///  * **Attachments**: [MREImagePasteBehavior] with [MRENoImagePaste],
 ///    [MREImageCallbackPaste] and [MREImageAttachmentPaste]; [MREPastedImage],
@@ -92,6 +94,7 @@ export 'src/password/field/mre_password_form_field.dart';
 export 'src/password/field/mre_password_visibility_button.dart';
 export 'src/password/model/mre_common_passwords.dart';
 export 'src/password/model/mre_password_rules.dart';
+export 'src/password/validation/mre_password_evaluation.dart';
 export 'src/password/validation/mre_password_validators.dart';
 export 'src/phone/field/mre_phone_controller.dart';
 export 'src/phone/field/mre_phone_field.dart';
@@ -118,6 +121,7 @@ export 'src/text/field/mre_safe_text_editing_controller.dart';
 export 'src/text/field/mre_suggestion_bar.dart';
 export 'src/text/field/mre_text_field.dart';
 export 'src/text/field/mre_text_form_field.dart';
+export 'src/theme/mre_field_error_builder.dart';
 export 'src/theme/mre_fields_strings.dart';
 export 'src/theme/mre_fields_theme.dart';
 export 'src/theme/mre_validation_strings.dart';
