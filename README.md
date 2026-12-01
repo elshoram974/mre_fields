@@ -33,7 +33,7 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.5.1
+  mre_fields: ^0.5.0
 ```
 
 ```dart
