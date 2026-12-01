@@ -1,6 +1,6 @@
 name: mre_fields
 description: "Flutter form fields that follow the language typed (auto RTL/LTR text and alignment), phone numbers validated for every country with a forgiving picker search, and image paste."
-version: 0.4.1
+version: 0.4.2
 repository: https://github.com/elshoram974/mre_fields
 issue_tracker: https://github.com/elshoram974/mre_fields/issues
 screenshots:
@@ -37,8 +37,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.11.1
   meta: ^1.15.0
-  pasteboard: ^0.6.1
-  phone_numbers_parser: ^9.0.29
+  pasteboard: ^0.6.2
+  phone_numbers_parser: ^9.2.4
   web: ^1.1.2
 
 dev_dependencies:

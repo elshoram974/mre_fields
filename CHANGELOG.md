@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.2] - 2026-12-01
+
+### Changed
+- `MREPhoneNumber.national` now includes the country's national prefix when it
+  has one (`010 12345678` for Egypt), matching `libphonenumber` and
+  `phone_numbers_parser` 9.2. `MREPhoneNumber.nationalNumber` remains the raw
+  digits without the prefix (`1012345678`).
+
+### Fixed
+- Update `phone_numbers_parser` to `^9.2.4` and `pasteboard` to `^0.6.2`, and
+  replace the deprecated `PhoneNumber.formatNsn` calls with
+  `PhoneNumber.format`, fixing `flutter analyze` in CI and restoring full
+  pub.dev static analysis points.
+
 ## [0.4.1] - 2026-11-24
 
 ### Added

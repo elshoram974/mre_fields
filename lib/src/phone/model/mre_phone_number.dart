@@ -168,19 +168,19 @@ final class MREPhoneNumber {
         : null;
   }
 
-  /// The number as people read it nationally, such as `10 12345678`. Falls back
-  /// to the raw digits when the number could not be parsed.
-  String get national => _parsed?.formatNsn() ?? nationalNumber;
+  /// The number as people read it nationally, such as `010 12345678`. Falls
+  /// back to the raw digits when the number could not be parsed.
+  String get national =>
+      _parsed?.format(format: PhoneNumberFormat.national) ?? nationalNumber;
 
   /// The number with its dial code and the country's grouping, such as
   /// `+20 10 12345678`. Falls back to the raw digits.
   String get international {
-    final found = country;
-    final formatted = _parsed?.formatNsn(format: NsnFormat.international);
-    if (found == null || formatted == null) {
+    final formatted = _parsed?.format(format: PhoneNumberFormat.international);
+    if (formatted == null || formatted.isEmpty) {
       return nationalNumber;
     }
-    return '${found.dialCodeWithPlus} $formatted';
+    return formatted;
   }
 
   static MREPhoneError? _errorOf(

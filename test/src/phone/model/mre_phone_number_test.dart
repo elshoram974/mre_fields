@@ -19,8 +19,10 @@ void main() {
     test('formats it nationally and internationally', () {
       final number = MREPhoneNumber.parse('+201012345678');
 
-      expect(number.national, '10 12345678');
+      expect(number.national, '010 12345678');
       expect(number.international, '+20 10 12345678');
+      expect(MREPhoneNumber.parse('+20').international, isEmpty);
+      expect(MREPhoneNumber.parse('01012345678').international, '01012345678');
     });
 
     test('reads 00 as the international prefix', () {
