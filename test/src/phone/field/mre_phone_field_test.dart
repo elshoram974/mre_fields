@@ -41,8 +41,9 @@ Future<void> _type(WidgetTester tester, String text) async {
 
 /// Types [text] one character at a time, like a keyboard.
 Future<void> _typeSlowly(WidgetTester tester, String text) async {
-  for (var i = 1; i <= text.length; i++) {
-    await _type(tester, text.substring(0, i));
+  await _type(tester, '');
+  for (final character in text.split('')) {
+    await _type(tester, '${_digits(tester)}$character');
   }
 }
 
@@ -52,7 +53,7 @@ String _digits(WidgetTester tester) =>
 Finder get _dialButton => find.byIcon(Icons.arrow_drop_down);
 
 void main() {
-  testWidgets('form validates a dial code still present in editor text', (
+  testWidgets('form restores and validates an international controller value', (
     tester,
   ) async {
     final phone = MREPhoneController(
@@ -68,7 +69,8 @@ void main() {
         child: MREPhoneFormField(controller: phone),
       ),
     );
-    expect(phone.text.text, '+12045551234');
+    expect(phone.text.text, '2045551234');
+    expect(phone.country, _canada);
     expect(form.currentState!.validate(), isTrue);
     expect(phone.number().country, _canada);
     expect(phone.number().e164, '+12045551234');
@@ -334,7 +336,7 @@ void main() {
           findsOneWidget,
           reason: 'dial code already recognized',
         );
-        expect(_digits(tester), '+2010123');
+        expect(_digits(tester), '10123');
 
         await _typeSlowly(tester, '+201012345678');
 
@@ -840,7 +842,7 @@ void main() {
     );
 
     testWidgets(
-      'the digits stay left to right but align right in a right to left app',
+      'the digits and dial button stay on the left in a right to left app',
       (tester) async {
         await _pump(
           tester,
@@ -850,9 +852,57 @@ void main() {
 
         final field = tester.widget<TextField>(find.byType(TextField));
         expect(field.textDirection, TextDirection.ltr);
-        expect(field.textAlign, TextAlign.right);
+        expect(field.textAlign, TextAlign.left);
+        final dial = tester.getTopLeft(_dialButton);
+        final input = tester.getTopLeft(find.byType(EditableText));
+        expect(dial.dx, lessThan(input.dx));
+
+        await tester.tap(_dialButton);
+        await tester.pumpAndSettle();
+        expect(
+          Directionality.of(tester.element(find.byType(MRECountryPickerBody))),
+          TextDirection.rtl,
+        );
       },
     );
+
+    testWidgets('RTL preserves labels, custom trailing icon and clear action', (
+      tester,
+    ) async {
+      final phone = MREPhoneController(
+        country: _egypt,
+        nationalNumber: '1012345678',
+      );
+      addTearDown(phone.dispose);
+      await _pump(
+        tester,
+        MREPhoneFormField(
+          controller: phone,
+          labelText: 'رقم الهاتف',
+          errorText: 'خطأ',
+          showClearButton: true,
+          decoration: const InputDecoration(
+            suffixIcon: Icon(Icons.info_outline),
+          ),
+        ),
+        direction: TextDirection.rtl,
+      );
+      expect(
+        Directionality.of(tester.element(find.text('خطأ'))),
+        TextDirection.rtl,
+      );
+      expect(
+        tester.getCenter(_dialButton).dx,
+        lessThan(tester.getCenter(find.byType(EditableText)).dx),
+      );
+      expect(
+        tester.getCenter(find.byIcon(Icons.info_outline)).dx,
+        greaterThan(tester.getCenter(find.byType(EditableText)).dx),
+      );
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pump();
+      expect(phone.text.text, isEmpty);
+    });
 
     testWidgets('the dial button can hide the flag', (tester) async {
       await _pump(

@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-03
+
+### Added
+- `MRECountrySelection.hidden` and `countryPickerFilter` hide picker entries
+  without restricting accepted numbers, stored selections or autofill.
+- Optional country-name libraries for 144 Unicode CLDR locales; import only the
+  languages needed. Optional phone-message packs cover Arabic, French, Spanish,
+  German, Portuguese, Turkish, Hindi and Chinese, alongside built-in English.
+- `followInitialCountry` and `onInitialCountryChanged` let an untouched phone
+  form follow late default-country changes while preserving edited values.
+
+### Changed
+- Restore international values supplied by phone controllers and split
+  unambiguous calling codes as they are typed. Shared calling codes stay intact
+  until the destination is confirmed.
+- `MREPhoneController.setNumber` preserves excluded international numbers and
+  the selected country, allowing validation to report the rejection.
+
+### Breaking
+- Phone inputs now place their dial control and align digits on the physical
+  left in both RTL and LTR layouts. Country pickers, labels and errors follow
+  the surrounding text direction.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added

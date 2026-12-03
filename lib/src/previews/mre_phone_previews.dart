@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../country_names/ar.dart';
+import '../../phone_localizations/ar.dart';
+import '../theme/mre_fields_theme.dart';
+
 import '../phone/field/mre_phone_form_field.dart';
 import '../phone/model/mre_country.dart';
 import '../phone/model/mre_country_selection.dart';
@@ -50,6 +54,24 @@ Widget previewCountryPicker() {
       favorites: [MRECountries.byIsoCode('EG')!, MRECountries.byIsoCode('SA')!],
       selected: MRECountries.byIsoCode('EG'),
       onSelected: (_) {},
+    ),
+  );
+}
+
+/// Arabic phone controls keep the dial code on the left.
+@MREPreview()
+Widget previewArabicPhoneField() {
+  return Directionality(
+    textDirection: TextDirection.rtl,
+    child: Theme(
+      data: ThemeData(
+        extensions: const [MREFieldsTheme(strings: mrePhoneStringsAr)],
+      ),
+      child: MREPhoneFormField(
+        labelText: 'رقم الهاتف',
+        countryNameBuilder: mreCountryNameAr,
+        initialCountry: MRECountries.byIsoCode('EG'),
+      ),
     ),
   );
 }

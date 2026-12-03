@@ -9,8 +9,12 @@ import 'mre_country.dart';
 ///
 /// The same selection feeds the picker, the paste detection and the
 /// validation, so a pasted number from an excluded country is never accepted.
+/// [hidden] removes entries only from the picker, leaving their numbers valid.
 ///
 /// {@example /doc/snippets/phone.dart#selection}
+///
+/// To hide choices without rejecting their numbers:
+/// {@example /doc/snippets/phone.dart#hidden}
 ///
 /// {@category Phone}
 @immutable
@@ -19,6 +23,7 @@ final class MRECountrySelection {
   const MRECountrySelection({
     this.include,
     this.exclude,
+    this.hidden = const {},
     this.favorites = const [],
     this.initial,
   }) : assert(
@@ -31,6 +36,10 @@ final class MRECountrySelection {
 
   /// Accept every country except these ISO codes.
   final Set<String>? exclude;
+
+  /// Countries hidden from the picker but still accepted for input and parsing.
+  /// Combine this with [include] or [exclude] when needed.
+  final Set<String> hidden;
 
   /// ISO codes pinned at the top of the picker, in this order.
   final List<String> favorites;
@@ -65,6 +74,15 @@ final class MRECountrySelection {
     ];
   }
 
+  /// Accepted countries visible in the picker.
+  List<MRECountry> get visibleCountries =>
+      countries.where((country) => !hidden.contains(country.isoCode)).toList();
+
+  /// Accepted favorites visible in the picker.
+  List<MRECountry> get visibleFavoriteCountries => favoriteCountries
+      .where((country) => !hidden.contains(country.isoCode))
+      .toList();
+
   /// The country a new field starts with: [initial] when accepted, else the
   /// first favorite, else the first accepted country, else null.
   MRECountry? get initialCountry {
@@ -84,6 +102,7 @@ final class MRECountrySelection {
     return other is MRECountrySelection &&
         setEquals(other.include, include) &&
         setEquals(other.exclude, exclude) &&
+        setEquals(other.hidden, hidden) &&
         listEquals(other.favorites, favorites) &&
         other.initial == initial;
   }
@@ -92,6 +111,7 @@ final class MRECountrySelection {
   int get hashCode => Object.hash(
     include == null ? null : Object.hashAllUnordered(include!),
     exclude == null ? null : Object.hashAllUnordered(exclude!),
+    Object.hashAllUnordered(hidden),
     Object.hashAll(favorites),
     initial,
   );

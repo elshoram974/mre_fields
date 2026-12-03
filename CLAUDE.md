@@ -155,8 +155,10 @@ Widget constructor params override the theme for that instance.
 
 ### Localization
 
-Hosts translate; the package never does. No `.tr()`, no ARB files, no bundled
-translation maps, no `flutter_localizations` dependency.
+English remains the default. Optional country-name and phone-message locales
+are individual Dart libraries, imported only when a host needs them. Hosts can
+supply or override any language; no `.tr()`, ARB files or runtime localization
+dependency is required. Unicode CLDR names retain `UNICODE-LICENSE.txt`.
 
 - All user-visible text sits in one immutable class, `MREFieldsStrings`
   (hints, empty states, picker title, validation messages, viewer labels).
@@ -164,7 +166,7 @@ translation maps, no `flutter_localizations` dependency.
 - Resolution: widget param → `MREFieldsTheme.strings` → English default.
 - Validation returns an error **reason** (`MREPhoneError`); text comes from
   `MREFieldsStrings` or a host `errorTextBuilder`.
-- Country names: host `countryNameBuilder` / map by ISO code, English fallback.
+- Country names: optional `country_names/<locale>.dart`, or host `countryNameBuilder` / map by ISO code; English is the fallback.
 
 ### Country picker
 

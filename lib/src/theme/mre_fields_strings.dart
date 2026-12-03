@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'mre_validation_strings.dart';
 
-/// Texts shown by the fields. English by default; the package has no
-/// translations.
+/// Texts shown by the fields. English by default. Optional phone-message
+/// translations are available through separate `phone_localizations/` imports.
 ///
 /// Replace the texts when the app locale changes:
 ///

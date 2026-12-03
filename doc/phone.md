@@ -34,8 +34,9 @@ final field = MREPhoneFormField(
 
 ## Choose the countries
 
-One selection feeds the picker, the paste detection and the validation, so an
-excluded country cannot get in by any path.
+`include` and `exclude` control which numbers are accepted in the picker,
+paste, and validation. To hide a choice without rejecting its numbers, use
+`hidden` instead.
 
 <!-- snippet: selection -->
 ```dart
@@ -61,6 +62,73 @@ Give either `include` or `exclude`, not both. `favorites` are pinned at the
 top of the picker. `initial` is the country a new field starts with; without
 it the field uses the device country when it is accepted, then the first
 favorite, then the first accepted country.
+
+Hide a country from the picker (including favorites) without changing its
+validation, the current selection, saved numbers or autofill:
+
+<!-- snippet: hidden -->
+```dart
+final field = MREPhoneFormField(
+  selection: const MRECountrySelection(hidden: {'CA'}),
+);
+```
+
+Use uppercase ISO codes. For more complex dynamic criteria,
+`countryPickerFilter: (country) => ...` filters the picker alone. It combines
+with `hidden`; neither overrides `exclude`.
+
+## Optional language packs
+
+English country names and field messages are built in. Import only the country
+names and phone messages your app supports:
+
+```dart
+import 'package:mre_fields/country_names/ar.dart';
+import 'package:mre_fields/phone_localizations/ar.dart';
+```
+
+<!-- snippet: optional_locale -->
+```dart
+final field = Theme(
+  data: ThemeData(
+    extensions: const [MREFieldsTheme(strings: mrePhoneStringsAr)],
+  ),
+  child: MREPhoneFormField(countryNameBuilder: mreCountryNameAr),
+);
+```
+
+The `country_names/` directory has 144 opt-in CLDR locale libraries. Untranslated
+entries fall back to English. Optional phone-message libraries are available for
+Arabic, French, Spanish, German, Portuguese, Turkish, Hindi and Chinese; English
+is built in. Their other non-phone messages keep the English defaults. Use
+`copyWith` or your own `MREFieldsStrings` to translate or override any message.
+For any additional locale, pass a `countryNameBuilder` using your own ISO-to-name
+map and provide your own `MREFieldsStrings`.
+
+Each locale is a separate Dart library: unimported locale files are not part of
+the application's import graph. The package download contains the generated
+source files. Country names are derived from Unicode CLDR; see
+`UNICODE-LICENSE.txt` and `tool/generate_country_names.mjs`.
+
+The dial control and digits remain on the left in both RTL and LTR layouts;
+the surrounding labels, errors and picker use the host's direction.
+
+## Late default countries
+
+When an initial country is loaded asynchronously, opt in to follow its changes
+only until the user focuses, edits, selects a country, or provides a number:
+
+<!-- snippet: follow_initial -->
+```dart
+final field = MREPhoneFormField(
+  initialCountry: country,
+  followInitialCountry: true,
+);
+```
+
+`onInitialCountryChanged` reports an automatic update, useful when a form keeps
+an external dirty-state baseline. Existing international controller values are
+restored and normalized without replacing the user's number.
 
 ## Read the number
 
@@ -258,8 +326,9 @@ number is valid. Country detection and validation are independent. Shared dial
 codes such as `+1` initially use the parser's provisional region and can change
 as more digits identify the destination (for example, Canada).
 
-Typed international text is retained until valid so the destination can still
-be refined. A pasted number is split immediately. Unknown or excluded countries
+Unambiguous typed calling codes are split as soon as they are recognized.
+A shared calling code stays in the editor until the number is valid so the
+destination can still be refined. A pasted number is split immediately. Unknown or excluded countries
 do not replace the current selection. `onCountryChanged` fires only on a real
 country change.
 

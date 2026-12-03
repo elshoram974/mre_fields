@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mre_fields/mre_fields.dart';
+import 'package:mre_fields/country_names/ar.dart';
+import 'package:mre_fields/phone_localizations/ar.dart';
 
 import 'phone_result.dart';
 import 'section_card.dart';
@@ -64,6 +66,19 @@ class _PhoneSectionState extends State<PhoneSection> {
           ),
           PhoneResult(number: _number),
           Divider(),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Theme(
+              data: Theme.of(context).copyWith(
+                extensions: const [MREFieldsTheme(strings: mrePhoneStringsAr)],
+              ),
+              child: MREPhoneFormField(
+                labelText: 'رقم الهاتف',
+                countryNameBuilder: mreCountryNameAr,
+                selection: const MRECountrySelection(hidden: {'CA'}),
+              ),
+            ),
+          ),
           MREPhoneFormField(
             labelText: 'Gulf numbers only',
             selection: MRECountrySelection(

@@ -94,12 +94,13 @@ class MREPhoneController extends ChangeNotifier {
       allowedTypes: allowedTypes,
     );
     final found = parsed.country;
-    if (found != null && parsed.error != MREPhoneError.unknownCountry) {
+    final rejected =
+        parsed.error == MREPhoneError.unknownCountry ||
+        parsed.error == MREPhoneError.countryNotAllowed;
+    if (found != null && !rejected) {
       country = found;
     }
-    final digits = parsed.error == MREPhoneError.unknownCountry
-        ? input
-        : parsed.nationalNumber;
+    final digits = rejected ? input : parsed.nationalNumber;
     text.value = TextEditingValue(
       text: digits,
       selection: TextSelection.collapsed(offset: digits.length),

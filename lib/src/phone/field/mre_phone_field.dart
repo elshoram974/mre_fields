@@ -1,21 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../internal/mre_owned.dart';
-import '../../text/field/mre_text_field.dart';
 import '../../theme/mre_field_error_builder.dart';
-import '../../theme/mre_fields_strings.dart';
 import '../../theme/mre_fields_theme.dart';
 import '../model/mre_country.dart';
 import '../model/mre_country_selection.dart';
-import '../model/mre_phone_as_you_type_formatter.dart';
-import '../model/mre_phone_digits.dart';
+import '../model/mre_dial_code_uniqueness.dart';
 import '../model/mre_phone_number.dart';
 import '../model/mre_phone_initial_country.dart';
 import '../model/mre_phone_type.dart';
 import '../model/mre_phone_type_bridge.dart';
 import '../picker/mre_country_picker.dart';
-import 'mre_dial_button.dart';
 import 'mre_phone_controller.dart';
+import 'mre_phone_surface.dart';
 
 /// A phone number field: a country button with the dial code, and the number.
 ///
@@ -46,6 +43,7 @@ class MREPhoneField extends StatefulWidget {
     this.initialValue,
     this.initialCountry,
     this.selection = const MRECountrySelection(),
+    this.countryPickerFilter,
     this.labelText,
     this.hintText,
     this.helperText,
@@ -92,6 +90,10 @@ class MREPhoneField extends StatefulWidget {
 
   /// Which countries are accepted, shown first, and started with.
   final MRECountrySelection selection;
+
+  /// Restricts only the countries displayed in the picker, including favorites.
+  /// Parsing, validation and the current country still use [selection].
+  final bool Function(MRECountry country)? countryPickerFilter;
 
   /// Label above the field.
   final String? labelText;
@@ -217,15 +219,17 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
       final old = _controller;
       _controller = MREOwned(widget.controller, MREPhoneController.new);
       _useSelection();
-      _applyStart();
+      _applyStart(deferRestore: true);
       _phone.addListener(_onCountryNotified);
       _phone.text.addListener(_onTextChanged);
       _previousText = _phone.text.text;
       old.disposeAfterFrame();
-    } else if (widget.selection != oldWidget.selection) {
+    } else if (widget.selection != oldWidget.selection ||
+        widget.countryPickerFilter != oldWidget.countryPickerFilter) {
       _useSelection();
       final country = _phone.country;
-      if (country == null || !widget.selection.allows(country)) {
+      if (widget.selection != oldWidget.selection &&
+          (country == null || !widget.selection.allows(country))) {
         _phone.country = _defaultCountry();
       }
     }
@@ -243,13 +247,22 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
   }
 
   void _useSelection() {
-    _countries = widget.selection.countries;
-    _favorites = widget.selection.favoriteCountries;
+    final filter = widget.countryPickerFilter;
+    _countries = filter == null
+        ? widget.selection.visibleCountries
+        : widget.selection.visibleCountries
+              .where(filter)
+              .toList(growable: false);
+    _favorites = filter == null
+        ? widget.selection.visibleFavoriteCountries
+        : widget.selection.visibleFavoriteCountries
+              .where(filter)
+              .toList(growable: false);
   }
 
   /// Sets the country, then the initial number, when the field owns its
   /// controller or the controller has no country yet.
-  void _applyStart() {
+  void _applyStart({bool deferRestore = false}) {
     final country = _phone.country;
     if (country == null || !widget.selection.allows(country)) {
       _phone.country = _defaultCountry();
@@ -261,6 +274,30 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
         selection: widget.selection,
         allowedTypes: widget.allowedTypes,
       );
+    } else if (!_controller.isCreated) {
+      final target = _phone;
+      final original = target.text.text;
+      final value = original.trim();
+      if (value.startsWith('+') || value.startsWith('00')) {
+        void restore() {
+          if (!mounted ||
+              !identical(_phone, target) ||
+              target.text.text != original) {
+            return;
+          }
+          target.setNumber(
+            value,
+            selection: widget.selection,
+            allowedTypes: widget.allowedTypes,
+          );
+        }
+
+        if (deferRestore) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => restore());
+        } else {
+          restore();
+        }
+      }
     }
     if (widget.formatAsYouType) {
       _reformatCurrentDigits();
@@ -325,9 +362,8 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     widget.onChanged?.call(_number());
   }
 
-  /// Country detection is independent of number validity. Keep a typed
-  /// international prefix until the number is valid, so shared dial codes
-  /// can be refined as more digits arrive. Pasted numbers normalize at once.
+  /// Split unambiguous codes immediately. Keep shared typed prefixes until the
+  /// number is valid so the country can be refined as more digits arrive.
   void _readInternational(String text, {required bool pasted}) {
     final number = _number();
     final country = number.country;
@@ -342,7 +378,7 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     final changed = _phone.country != country;
     _converting = true;
     _phone.country = country;
-    if (pasted || number.isValid) {
+    if (pasted || number.isValid || mreHasUnambiguousDialCode(country)) {
       final target = widget.formatAsYouType
           ? mreFormatNationalDigits(country, number.nationalNumber)
           : number.nationalNumber;
@@ -382,56 +418,6 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     widget.onChanged?.call(_number());
   }
 
-  Widget _buildField(
-    BuildContext context, {
-    required MREFieldsStrings strings,
-    required bool rtl,
-    required String? resolvedHint,
-  }) {
-    return MRETextField(
-      controller: _phone.text,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      hintText: resolvedHint,
-      helperText: widget.helperText,
-      errorText: widget.errorText,
-      errorBuilder: widget.errorBuilder,
-      showErrorText: widget.showErrorText,
-      showErrorBorder: widget.showErrorBorder,
-      decoration: widget.decoration,
-      prefixIcon: ListenableBuilder(
-        listenable: _phone,
-        builder: (context, _) {
-          final country = _phone.country;
-          return MREDialButton(
-            country: country,
-            name: country == null
-                ? strings.countryPickerTitle
-                : widget.countryNameBuilder?.call(country) ?? country.name,
-            showFlag: widget.showFlags,
-            onPressed: widget.enabled && !widget.readOnly ? _pickCountry : null,
-          );
-        },
-      ),
-      keyboardType: TextInputType.phone,
-      inputFormatters: widget.formatAsYouType
-          ? [MREPhoneAsYouTypeFormatter(countryResolver: () => _phone.country)]
-          : const [MREPhoneInputFormatter()],
-      textDirection: TextDirection.ltr,
-      textAlign: rtl ? TextAlign.right : TextAlign.left,
-      autofillHints: widget.autofillHints,
-      textInputAction: widget.textInputAction,
-      onFieldSubmitted: (_) => widget.onFieldSubmitted?.call(_number()),
-      enabled: widget.enabled,
-      readOnly: widget.readOnly,
-      autofocus: widget.autofocus,
-      style: widget.style,
-      borderRadius: widget.borderRadius,
-      contentPadding: widget.contentPadding,
-      showClearButton: widget.showClearButton,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = MREFieldsTheme.of(context).strings;
@@ -440,10 +426,13 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
     if (widget.hintText == null && widget.useCountryExampleHint) {
       return ListenableBuilder(
         listenable: _phone,
-        builder: (context, _) => _buildField(
-          context,
+        builder: (context, _) => mreBuildPhoneSurface(
+          field: widget,
+          phone: _phone,
           strings: strings,
           rtl: rtl,
+          onPick: _pickCountry,
+          readNumber: _number,
           resolvedHint: mreCountryHintExample(
             _phone.country,
             allowedTypes: widget.allowedTypes,
@@ -452,10 +441,13 @@ class _MREPhoneFieldState extends State<MREPhoneField> {
       );
     }
 
-    return _buildField(
-      context,
+    return mreBuildPhoneSurface(
+      field: widget,
+      phone: _phone,
       strings: strings,
       rtl: rtl,
+      onPick: _pickCountry,
+      readNumber: _number,
       resolvedHint: widget.hintText,
     );
   }

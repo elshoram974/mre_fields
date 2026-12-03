@@ -21,6 +21,10 @@ import 'mre_phone_field.dart';
 /// for an ordinary input without form registration. Appearance parameters
 /// have the same meaning as on [MREPhoneField].
 ///
+/// Opt in to follow an asynchronously supplied initial country while the form
+/// is untouched:
+/// {@example /doc/snippets/phone.dart#follow_initial}
+///
 /// {@category Phone}
 class MREPhoneFormField extends FormField<MREPhoneNumber> {
   /// Creates a phone form field with built-in, localizable validation.
@@ -30,7 +34,10 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     MREPhoneController? controller,
     String? initialValue,
     MRECountry? initialCountry,
+    bool followInitialCountry = false,
+    ValueChanged<MRECountry>? onInitialCountryChanged,
     MRECountrySelection selection = const MRECountrySelection(),
+    bool Function(MRECountry country)? countryPickerFilter,
     String? labelText,
     String? hintText,
     String? helperText,
@@ -74,6 +81,8 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     return MREPhoneFormField._(
       controller: controller,
       initialCountry: initialCountry,
+      followInitialCountry: followInitialCountry,
+      onInitialCountryChanged: onInitialCountryChanged,
       selection: selection,
       allowedTypes: allowedTypes,
       onChanged: onChanged,
@@ -96,47 +105,62 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
       builder: (field) {
         final state = field as _MREPhoneFormFieldState;
         final resolvedError = errorText ?? state.errorText;
+        final phone = MREPhoneField(
+          controller: state._phone,
+          initialCountry: initialCountry,
+          selection: selection,
+          countryPickerFilter: countryPickerFilter,
+          labelText: labelText,
+          hintText: hintText,
+          helperText: helperText,
+          errorText: resolvedError,
+          errorBuilder: errorBuilder,
+          showErrorText: showErrorText,
+          showErrorBorder: showErrorBorder,
+          decoration: decoration,
+          onChanged: (number) {
+            if (state._resetting) return;
+            state._interacted = true;
+            state.didChange(number);
+            onChanged?.call(number);
+          },
+          onCountryChanged: onCountryChanged,
+          enabled: enabled,
+          readOnly: readOnly,
+          autofocus: autofocus,
+          focusNode: focusNode,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onFieldSubmitted,
+          style: style,
+          borderRadius: borderRadius,
+          contentPadding: contentPadding,
+          showClearButton: showClearButton,
+          showFlags: showFlags,
+          countryNameBuilder: countryNameBuilder,
+          pickerTitle: pickerTitle,
+          pickerSearchHint: pickerSearchHint,
+          pickerEmptyText: pickerEmptyText,
+          useCountryExampleHint: useCountryExampleHint,
+          formatAsYouType: formatAsYouType,
+          allowedTypes: allowedTypes,
+          autofillHints: autofillHints,
+        );
         return MREValidationObserver<String?>(
           value: resolvedError,
           onChanged: onValidationChanged,
-          child: MREPhoneField(
-            controller: state._phone,
-            initialCountry: initialCountry,
-            selection: selection,
-            labelText: labelText,
-            hintText: hintText,
-            helperText: helperText,
-            errorText: resolvedError,
-            errorBuilder: errorBuilder,
-            showErrorText: showErrorText,
-            showErrorBorder: showErrorBorder,
-            decoration: decoration,
-            onChanged: (number) {
-              if (state._resetting) return;
-              state.didChange(number);
-              onChanged?.call(number);
-            },
-            onCountryChanged: onCountryChanged,
-            enabled: enabled,
-            readOnly: readOnly,
-            autofocus: autofocus,
-            focusNode: focusNode,
-            textInputAction: textInputAction,
-            onFieldSubmitted: onFieldSubmitted,
-            style: style,
-            borderRadius: borderRadius,
-            contentPadding: contentPadding,
-            showClearButton: showClearButton,
-            showFlags: showFlags,
-            countryNameBuilder: countryNameBuilder,
-            pickerTitle: pickerTitle,
-            pickerSearchHint: pickerSearchHint,
-            pickerEmptyText: pickerEmptyText,
-            useCountryExampleHint: useCountryExampleHint,
-            formatAsYouType: formatAsYouType,
-            allowedTypes: allowedTypes,
-            autofillHints: autofillHints,
-          ),
+          child: !followInitialCountry
+              ? phone
+              : Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  onFocusChange: (focused) {
+                    if (focused) state._interacted = true;
+                  },
+                  child: Listener(
+                    onPointerDown: (_) => state._interacted = true,
+                    child: phone,
+                  ),
+                ),
         );
       },
     );
@@ -146,6 +170,8 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
     super.key,
     required this.controller,
     required this.initialCountry,
+    required this.followInitialCountry,
+    required this.onInitialCountryChanged,
     required this.selection,
     required this.allowedTypes,
     required this.onChanged,
@@ -164,6 +190,12 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
 
   /// The preferred country at initialization.
   final MRECountry? initialCountry;
+
+  /// Whether late changes to [initialCountry] update an untouched empty field.
+  final bool followInitialCountry;
+
+  /// Reports a country applied by [followInitialCountry].
+  final ValueChanged<MRECountry>? onInitialCountryChanged;
 
   /// Allowed countries and fallback country.
   final MRECountrySelection selection;
@@ -188,6 +220,11 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
   late MRECountry? _startCountry;
   late String _startText;
   bool _resetting = false;
+  bool _interacted = false;
+  bool _countryUpdateScheduled = false;
+  int _controllerVersion = 0;
+  MRECountry? _automaticCountry;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -200,9 +237,10 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
     _adopt();
   }
 
-  void _adopt() {
+  void _adopt({bool deferRestore = false}) {
     _controller = MREOwned(_field.controller, MREPhoneController.new);
     final selection = _field.selection;
+    _interacted = _phone.country != null || _phone.text.text.trim().isNotEmpty;
     if (_phone.country == null || !selection.allows(_phone.country!)) {
       final locale =
           WidgetsBinding.instance.platformDispatcher.locale.countryCode;
@@ -219,6 +257,41 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
         allowedTypes: _field.allowedTypes,
       );
     }
+    if (!_controller.isCreated) {
+      final target = _phone;
+      final original = target.text.text;
+      final input = original.trim();
+      if (input.startsWith('+') || input.startsWith('00')) {
+        void restore() {
+          if (!mounted ||
+              !identical(_phone, target) ||
+              target.text.text != original) {
+            return;
+          }
+          _resetting = true;
+          target.setNumber(
+            input,
+            selection: _field.selection,
+            allowedTypes: _field.allowedTypes,
+          );
+          _startCountry = target.country;
+          _startText = target.text.text;
+          setValue(target.number(_field.selection, _field.allowedTypes));
+          _resetting = false;
+        }
+
+        if (deferRestore) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => restore());
+        } else {
+          target.setNumber(
+            input,
+            selection: selection,
+            allowedTypes: _field.allowedTypes,
+          );
+        }
+      }
+    }
+    _automaticCountry = _phone.country;
     _startCountry = _phone.country;
     _startText = _phone.text.text;
     setValue(_phone.number(selection, _field.allowedTypes));
@@ -249,11 +322,45 @@ class _MREPhoneFormFieldState extends FormFieldState<MREPhoneNumber> {
     super.didUpdateWidget(oldWidget);
     _field._updateStrings(MREFieldsTheme.of(context).strings);
     if (oldWidget.controller != _field.controller) {
+      _controllerVersion++;
+      _countryUpdateScheduled = false;
       _detach();
       final old = _controller;
-      _adopt();
+      _adopt(deferRestore: true);
       old.disposeAfterFrame();
+    } else if (_field.followInitialCountry &&
+        oldWidget.initialCountry != _field.initialCountry) {
+      _scheduleInitialCountry();
     }
+  }
+
+  void _scheduleInitialCountry() {
+    if (_countryUpdateScheduled || _interacted) return;
+    _countryUpdateScheduled = true;
+    final version = _controllerVersion;
+    final controller = _phone;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || version != _controllerVersion) return;
+      _countryUpdateScheduled = false;
+      final country = _field.initialCountry;
+      if (!_field.followInitialCountry ||
+          _interacted ||
+          country == null ||
+          !_field.selection.allows(country) ||
+          !identical(controller, _phone) ||
+          controller.country != _automaticCountry ||
+          controller.text.text.trim().isNotEmpty ||
+          country == _automaticCountry) {
+        return;
+      }
+      _resetting = true;
+      controller.country = country;
+      _automaticCountry = country;
+      _startCountry = country;
+      setValue(controller.number(_field.selection, _field.allowedTypes));
+      _resetting = false;
+      _field.onInitialCountryChanged?.call(country);
+    });
   }
 
   @override

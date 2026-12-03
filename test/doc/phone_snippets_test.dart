@@ -58,6 +58,32 @@ void main() {
     expect(find.text('No countries found'), findsOneWidget);
   });
 
+  testWidgets('hidden: removes a choice without rejecting its number', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(hideFromPicker()));
+    await tester.enterText(find.byType(TextField), '+12045551234');
+    await tester.pump();
+    expect(find.text('+1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_drop_down));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Canada');
+    await tester.pump();
+    expect(find.widgetWithText(ListTile, 'Canada'), findsNothing);
+  });
+
+  testWidgets('optional locale: renders the Arabic country picker', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(arabicLocalizedPhone()));
+    await tester.tap(find.byIcon(Icons.arrow_drop_down));
+    await tester.pumpAndSettle();
+    expect(find.text('اختر الدولة'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'مصر');
+    await tester.pump();
+    expect(find.widgetWithText(ListTile, 'مصر'), findsOneWidget);
+  });
+
   test('parse: matches the comments in the example', () {
     expect(parseExamples(), [
       'Egypt',

@@ -27,6 +27,24 @@ void main() {
     expect(selection.allows(MRECountries.byIsoCode('EG')!), isTrue);
   });
 
+  test('hidden countries remain accepted but disappear from picker lists', () {
+    const selection = MRECountrySelection(
+      include: {'EG', 'TW'},
+      hidden: {'TW'},
+      favorites: ['TW', 'EG'],
+    );
+    final taiwan = MRECountries.byIsoCode('TW')!;
+    expect(selection.allows(taiwan), isTrue);
+    expect(_iso(selection.countries), contains('TW'));
+    expect(_iso(selection.visibleCountries), ['EG']);
+    expect(_iso(selection.visibleFavoriteCountries), ['EG']);
+    expect(
+      MREPhoneNumber.parse('+886912345678', selection: selection).isValid,
+      isTrue,
+    );
+    expect(selection, isNot(const MRECountrySelection(include: {'EG', 'TW'})));
+  });
+
   test('include and exclude together is an error', () {
     expect(
       () => MRECountrySelection(include: const {'EG'}, exclude: const {'IL'}),

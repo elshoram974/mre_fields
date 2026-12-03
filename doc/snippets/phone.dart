@@ -2,6 +2,8 @@
 // run in test/doc/phone_snippets_test.dart, so each example is correct.
 import 'package:material_ui/material_ui.dart';
 import 'package:mre_fields/mre_fields.dart';
+import 'package:mre_fields/country_names/ar.dart';
+import 'package:mre_fields/phone_localizations/ar.dart';
 
 /// Stand-in for saving the number.
 void saveNumber(String e164) {}
@@ -44,6 +46,43 @@ Widget everyoneButOne() {
     selection: const MRECountrySelection(exclude: {'IL'}),
   );
   // #endregion exclude
+
+  return field;
+}
+
+/// Hide a picker entry without rejecting its phone numbers.
+Widget hideFromPicker() {
+  // #region hidden
+  final field = MREPhoneFormField(
+    selection: const MRECountrySelection(hidden: {'CA'}),
+  );
+  // #endregion hidden
+
+  return field;
+}
+
+/// Show Arabic country names and phone messages.
+Widget arabicLocalizedPhone() {
+  // #region optional_locale
+  final field = Theme(
+    data: ThemeData(
+      extensions: const [MREFieldsTheme(strings: mrePhoneStringsAr)],
+    ),
+    child: MREPhoneFormField(countryNameBuilder: mreCountryNameAr),
+  );
+  // #endregion optional_locale
+
+  return field;
+}
+
+/// Apply a late initial country only while the user has not edited the field.
+Widget followInitialCountry(MRECountry country) {
+  // #region follow_initial
+  final field = MREPhoneFormField(
+    initialCountry: country,
+    followInitialCountry: true,
+  );
+  // #endregion follow_initial
 
   return field;
 }

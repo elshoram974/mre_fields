@@ -20,7 +20,9 @@ images**. Everything uses your own `ThemeData` and can be translated.
   searchable country picker, and a clear message for each problem. Paste
   `+20 101 234 5678` and the country switches to Egypt on its own.
 - **Choose which countries are accepted.** Allow only some, drop some, pin
-  favorites. The picker, the paste and the validation all follow the same list.
+  favorites, or hide picker entries while still accepting their numbers.
+- **Optional phone localization.** Import only the country-name and phone-message
+  languages you need, or supply your own names and messages.
 - **Paste images into a field.** Keep them inside the input border with open, remove and
   replace, or hand them to your code.
 - **Zero-permission OTP SMS autofill.** Android's native Google Play Services
@@ -42,7 +44,7 @@ images**. Everything uses your own `ThemeData` and can be translated.
 
 ```yaml
 dependencies:
-  mre_fields: ^0.7.0
+  mre_fields: ^0.8.0
 ```
 
 ```dart

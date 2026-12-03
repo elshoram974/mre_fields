@@ -32,7 +32,7 @@ are neutral; never split a pair into a directional character at the scan cap.
 
 - Empty / only neutral characters (digits, spaces, punctuation) → **fallback to ambient `Directionality`**, not LTR.
 - User-supplied `textDirection` / `textAlign` always wins over detection.
-- Alignment follows direction with `TextAlign.start` semantics where possible; do not hard-code `left`/`right` (breaks mirrored layouts).
+- Alignment follows direction with `TextAlign.start` semantics where possible; phone digits and their dial control intentionally remain on the physical left in every locale.
 - Fields that are inherently LTR (email, URL, password while obscured, numbers) lock `TextDirection.ltr` via a param/preset, not scattered `if`s.
 - Mixed content (Arabic sentence with an English word) follows the **first strong** character; hosts can override.
 - Do not mutate the text (no reshaping, no inserted control characters) — display helpers like `safeDisplayText` are separate, opt-in functions.

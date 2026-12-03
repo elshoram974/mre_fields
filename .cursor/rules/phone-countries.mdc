@@ -27,20 +27,21 @@ alwaysApply: true
 ## Country selection
 
 - `MRECountrySelection(include | exclude, favorites, initial)`. Both include and exclude is an assert.
-- One selection feeds the picker list, the paste detection and the validation. A number from a country the selection rejects keeps its country and gets `countryNotAllowed`; the field never switches to it.
+- `include` / `exclude` define accepted countries for the picker and validation. `hidden` and `countryPickerFilter` only hide picker entries; they must not reject numbers or reset an existing country.
+- `countryPickerFilter` limits only visible picker entries and favorites. It does not affect selection, parsing, validation, autofill, or the current country.
 - A new field starts with: `initialCountry`, the selection's `initial`, the device country, the first favorite, the first accepted country.
 
 ## Typing and paste
 
 - The field accepts digits and a leading `+` only (`MREPhoneInputFormatter`); Arabic, Persian and full-width digits become ASCII.
-- Text starting with `+` or `00` is international. Update the country as soon as its dial code is recognized, independently of number validity. Shared codes use the parser's provisional region and refine it as more digits arrive. Keep typed international text until valid; pasted numbers normalize to national digits immediately. Unknown or excluded countries never replace the selected country. Notify `onCountryChanged` only when the ISO country actually changes.
-- Digits are always laid out left to right; alignment follows the app direction.
+- Text starting with `+` or `00` is international. Update the country as soon as its dial code is recognized, independently of number validity. Shared codes use the parser's provisional region and refine it as more digits arrive. Split unambiguous dial codes immediately; keep shared typed prefixes until valid to refine the country. Pasted numbers normalize to national digits immediately. Unknown or excluded countries never replace the selected country. Notify `onCountryChanged` only when the ISO country actually changes.
+- Phone digits and the dial button stay left to right and physically left. Labels, errors, and the country picker follow the host direction.
 - `onChanged` fires only when the text changes, not when the cursor moves.
 
 ## Localization
 
 - Error messages: `MREFieldsStrings.phone*` through `MREPhoneErrorText.phoneError`, or a validator's `errorText`.
-- Country names and picker texts: `countryNameBuilder`, `pickerTitle`, `pickerSearchHint`, `pickerEmptyText`; English is the fallback.
+- Country names and picker texts: optional individual locale imports or host `countryNameBuilder`, `MREFieldsStrings`, `pickerTitle`, `pickerSearchHint`, and `pickerEmptyText`; English is the fallback. Never import all locale data through a central barrel.
 
 ## Picker
 
