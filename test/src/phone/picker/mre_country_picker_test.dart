@@ -193,10 +193,7 @@ void main() {
       final ivoryCoast = MRECountries.byIsoCode('CI')!;
 
       testWidgets('ignores accents and apostrophes', (tester) async {
-        await _pump(
-          tester,
-          _body(countries: [_egypt, aland, ivoryCoast]),
-        );
+        await _pump(tester, _body(countries: [_egypt, aland, ivoryCoast]));
 
         await _search(tester, 'aland');
         expect(find.byType(ListTile), findsOneWidget);
@@ -208,10 +205,7 @@ void main() {
       });
 
       testWidgets('matches every word, in any order', (tester) async {
-        await _pump(
-          tester,
-          _body(countries: [_egypt, _saudi, _uae]),
-        );
+        await _pump(tester, _body(countries: [_egypt, _saudi, _uae]));
 
         await _search(tester, 'arab united');
         expect(find.byType(ListTile), findsOneWidget);
@@ -221,8 +215,9 @@ void main() {
         expect(find.byType(ListTile), findsNWidgets(2));
       });
 
-      testWidgets('finds Arabic names typed without hamza or vowel marks',
-          (tester) async {
+      testWidgets('finds Arabic names typed without hamza or vowel marks', (
+        tester,
+      ) async {
         await _pump(
           tester,
           _body(
@@ -260,22 +255,17 @@ void main() {
       });
 
       testWidgets('reads Arabic-Indic digits in a dial code', (tester) async {
-        await _pump(
-          tester,
-          _body(countries: [_egypt, _saudi, _uae]),
-        );
+        await _pump(tester, _body(countries: [_egypt, _saudi, _uae]));
 
         await _search(tester, '+٩٧١');
         expect(find.byType(ListTile), findsOneWidget);
         expect(find.text('United Arab Emirates'), findsOneWidget);
       });
 
-      testWidgets('shows the whole list again for text without letters',
-          (tester) async {
-        await _pump(
-          tester,
-          _body(countries: [_egypt, _saudi, _uae]),
-        );
+      testWidgets('shows the whole list again for text without letters', (
+        tester,
+      ) async {
+        await _pump(tester, _body(countries: [_egypt, _saudi, _uae]));
 
         await _search(tester, ' + ');
         expect(find.byType(ListTile), findsNWidgets(3));
@@ -365,12 +355,12 @@ void main() {
   group('showMRECountryPicker', () {
     late Future<MRECountry?> result;
 
-    Widget opener() {
+    Widget opener({List<MRECountry>? countries}) {
       return Builder(
         builder: (context) => TextButton(
           onPressed: () => result = showMRECountryPicker(
             context,
-            countries: [_egypt, _saudi, _uae],
+            countries: countries ?? [_egypt, _saudi, _uae],
             selected: _egypt,
           ),
           child: const Text('open'),
@@ -384,7 +374,7 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+      expect(find.byType(BottomSheet), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
     });
 
@@ -397,7 +387,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Dialog), findsOneWidget);
-      expect(find.byType(DraggableScrollableSheet), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
       expect(
         tester.getSize(find.byType(MRECountryPickerBody)).width,
         lessThanOrEqualTo(440),
@@ -413,7 +403,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(await result, _saudi);
-      expect(find.byType(DraggableScrollableSheet), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets('returns the chosen country from the dialog', (tester) async {
@@ -438,6 +428,59 @@ void main() {
       expect(await result, isNull);
     });
 
+    testWidgets(
+      'a small keyboard viewport keeps the search fixed and leaves a selectable country',
+      (tester) async {
+        await _pump(
+          tester,
+          opener(countries: MRECountries.all),
+          size: const Size(280, 500),
+          direction: TextDirection.rtl,
+          textScale: 1.6,
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        final field = find.byType(EditableText);
+        final list = find.byType(ListView);
+        Future<void> scrollWithoutMovingSearch() async {
+          final bounds = tester.getRect(field);
+          final position = tester
+              .state<ScrollableState>(
+                find
+                    .descendant(of: list, matching: find.byType(Scrollable))
+                    .first,
+              )
+              .position;
+          final before = position.pixels;
+          await tester.dragFrom(tester.getCenter(list), const Offset(0, -105));
+          await tester.pumpAndSettle();
+          expect(position.pixels, greaterThan(before));
+          expect(tester.getRect(field), bounds);
+        }
+
+        await scrollWithoutMovingSearch();
+        await tester.showKeyboard(field);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 205);
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSize(list).height,
+          greaterThanOrEqualTo(kMinInteractiveDimension),
+        );
+        await scrollWithoutMovingSearch();
+        expect(
+          tester.widget<EditableText>(field).focusNode.hasPrimaryFocus,
+          isTrue,
+        );
+        await _search(tester, 'saudi');
+        final choice = find.widgetWithText(ListTile, 'Saudi Arabia');
+        expect(choice.hitTestable(), findsOneWidget);
+        await tester.tap(choice);
+        await tester.pumpAndSettle();
+        expect(await result, _saudi);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('fits a short window', (tester) async {
       await _pump(tester, opener(), size: const Size(400, 300));
 
@@ -446,7 +489,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(
-        tester.getSize(find.byType(DraggableScrollableSheet)).height,
+        tester.getSize(find.byType(BottomSheet)).height,
         lessThanOrEqualTo(300),
       );
     });

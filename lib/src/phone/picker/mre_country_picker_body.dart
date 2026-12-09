@@ -162,55 +162,69 @@ class _MRECountryPickerBodyState extends State<MRECountryPickerBody> {
     final strings = MREFieldsTheme.of(context).strings;
     final text = Theme.of(context).textTheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-          child: Text(
-            widget.title ?? strings.countryPickerTitle,
-            style: text.titleLarge,
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: MRETextField(
-            controller: _search,
-            hintText: widget.searchHint ?? strings.countrySearchHint,
-            prefixIcon: const Icon(Icons.search),
-            showClearButton: true,
-            autofocus: widget.autofocusSearch,
-            textInputAction: TextInputAction.search,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: ValueListenableBuilder<TextEditingValue>(
-            valueListenable: _search,
-            builder: (context, value, _) {
-              final rows = _rows(value.text);
-              if (rows.isEmpty) {
-                return Center(
-                  child: Text(widget.emptyText ?? strings.noCountriesFound),
-                );
-              }
-              return ListView.builder(
-                controller: widget.scrollController,
-                itemCount: rows.length,
-                itemBuilder: (context, index) => switch (rows[index]) {
-                  _DividerRow() => const Divider(height: 1),
-                  _CountryRow row => _CountryTile(
-                    row: row,
-                    selected: row.country == widget.selected,
-                    showFlag: widget.showFlags,
-                    onTap: () => widget.onSelected(row.country),
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final compact =
+            bounds.maxHeight < 200 + MediaQuery.textScalerOf(context).scale(64);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Visibility(
+              visible: !compact,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    widget.title ?? strings.countryPickerTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleLarge,
                   ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: MRETextField(
+                controller: _search,
+                hintText: widget.searchHint ?? strings.countrySearchHint,
+                prefixIcon: const Icon(Icons.search),
+                showClearButton: true,
+                autofocus: widget.autofocusSearch,
+                textInputAction: TextInputAction.search,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _search,
+                builder: (context, value, _) {
+                  final rows = _rows(value.text);
+                  if (rows.isEmpty) {
+                    return Center(
+                      child: Text(widget.emptyText ?? strings.noCountriesFound),
+                    );
+                  }
+                  return ListView.builder(
+                    controller: widget.scrollController,
+                    itemCount: rows.length,
+                    itemBuilder: (context, index) => switch (rows[index]) {
+                      _DividerRow() => const Divider(height: 1),
+                      _CountryRow row => _CountryTile(
+                        row: row,
+                        selected: row.country == widget.selected,
+                        showFlag: widget.showFlags,
+                        onTap: () => widget.onSelected(row.country),
+                      ),
+                    },
+                  );
                 },
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

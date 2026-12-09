@@ -40,10 +40,7 @@ Future<MRECountry?> showMRECountryPicker(
   final size = MREFieldsTheme.of(context)
       .windowSizeFor(MediaQuery.sizeOf(context).width);
 
-  MRECountryPickerBody body(
-    BuildContext context, {
-    ScrollController? controller,
-  }) {
+  MRECountryPickerBody body(BuildContext context) {
     return MRECountryPickerBody(
       countries: countries,
       selected: selected,
@@ -53,7 +50,6 @@ Future<MRECountry?> showMRECountryPicker(
       emptyText: emptyText,
       nameBuilder: nameBuilder,
       showFlags: showFlags,
-      scrollController: controller,
       autofocusSearch: size == MREWindowSize.expanded,
       onSelected: (country) => Navigator.of(context).pop(country),
     );
@@ -84,12 +80,9 @@ Future<MRECountry?> showMRECountryPicker(
     showDragHandle: true,
     builder: (context) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.9,
-        minChildSize: 0.5,
-        builder: (context, controller) => body(context, controller: controller),
-      ),
+      // The native handle can dismiss the sheet. Scrolling countries must
+      // move only the list, including when the keyboard is visible.
+      child: FractionallySizedBox(heightFactor: 0.9, child: body(context)),
     ),
   );
 }
