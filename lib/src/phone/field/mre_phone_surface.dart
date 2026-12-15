@@ -45,10 +45,7 @@ Widget mreBuildPhoneSurface({
     errorBuilder: field.errorBuilder,
     showErrorText: field.showErrorText,
     showErrorBorder: field.showErrorBorder,
-    decoration: (field.decoration ?? const InputDecoration()).copyWith(
-      hintTextDirection:
-          field.decoration?.hintTextDirection ?? TextDirection.ltr,
-    ),
+    decoration: field.decoration,
     prefixIcon: rtl ? field.decoration?.suffixIcon : dialButton,
     suffixIcon: rtl ? dialButton : null,
     keyboardType: TextInputType.phone,

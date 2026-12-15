@@ -14,6 +14,7 @@ import 'mre_suggestion_keyboard.dart';
 import 'mre_text_field_decoration.dart';
 import 'mre_text_field_flags.dart';
 import 'mre_text_field_suggestions.dart';
+import 'mre_hint_direction.dart';
 
 /// A text field that follows the language of what the user types.
 ///
@@ -451,14 +452,19 @@ class _MRETextFieldState extends State<MRETextField> {
   ) {
     final multiline = widget.maxLines == null || widget.maxLines! > 1;
 
-    final decoration = buildMRETextFieldDecoration(
+    final hint = resolveMREHintLayout(
+      decoration: buildMRETextFieldDecoration(
+        field: widget,
+        theme: theme,
+        tokens: tokens,
+        size: size,
+        hasText: flags.hasText,
+        onClear: _clear,
+      ),
       field: widget,
-      theme: theme,
-      tokens: tokens,
-      size: size,
-      hasText: flags.hasText,
-      onClear: _clear,
+      flags: flags,
     );
+    final decoration = hint.decoration;
     final attachments = hooks.attachments;
     final field = TextField(
       controller: _text,
@@ -468,13 +474,11 @@ class _MRETextFieldState extends State<MRETextField> {
           : InputDecoration.collapsed(
               hintText: decoration.hintText,
               hintStyle: decoration.hintStyle,
+              hintTextDirection: decoration.hintTextDirection,
             ),
       style: widget.style,
-      textAlign: widget.textAlign ?? TextAlign.start,
-      textDirection:
-          widget.textDirection ??
-          widget.autofillKind?.defaultDirection ??
-          flags.direction,
+      textAlign: hint.align,
+      textDirection: hint.direction,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,

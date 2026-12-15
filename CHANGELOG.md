@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.3] - 2026-12-15
+
+### Changed
+- Release notes of 0.8.2 rewritten to describe the hint direction fix in full.
+  No code changes.
+
+## [0.8.2] - 2026-12-15
+
+### Fixed
+- The hint text follows the direction of its own language, not the direction
+  of the field. Before, a fixed left-to-right field (email autofill, phone,
+  amount, password with `lockLtrDirection`) always drew its hint on the left,
+  even when the hint was Arabic. Now an Arabic hint sits on the right while the
+  typed text keeps the field's fixed direction. This applies to `MRETextField`,
+  `MRETextFormField`, `MREPhoneField`, `MREAmountField` and `MREPasswordField`.
+- An empty field with only a hint takes the direction of the hint. As soon as
+  the user types, the first strong letter of the text decides again. An explicit
+  `textDirection` or an `autofillKind` default (such as email) is still kept.
+- A fixed `TextAlign.left` or `TextAlign.right` no longer drags a hint of the
+  other direction to the wrong side while the field is empty. The alignment
+  returns once text is typed.
+- `MREPhoneField` no longer forces `hintTextDirection` to left-to-right. A
+  `hintTextDirection` set in `decoration` still wins.
+- The hint direction is also kept when image attachments are shown inside the
+  field (collapsed decoration).
+
 ## [0.8.1] - 2026-12-10
 
 ### Fixed
