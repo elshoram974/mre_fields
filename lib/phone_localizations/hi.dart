@@ -7,7 +7,6 @@ const MREFieldsStrings mrePhoneStringsHi = MREFieldsStrings(
   countryPickerTitle: "देश चुनें",
   countrySearchHint: "देश या कोड खोजें",
   noCountriesFound: "कोई देश नहीं मिला",
-  phoneEmpty: "फ़ोन नंबर दर्ज करें",
   phoneTooShort: "फ़ोन नंबर बहुत छोटा है",
   phoneTooLong: "फ़ोन नंबर बहुत लंबा है",
   phoneInvalid: "यह फ़ोन नंबर मान्य नहीं है",

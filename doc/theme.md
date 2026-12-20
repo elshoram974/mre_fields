@@ -150,8 +150,25 @@ wrapper when the app moves to `material_ui`.
 
 ## Translate the texts
 
-Every text a field shows is in `MREFieldsStrings`, in English by default. Swap
-it when the app locale changes:
+Every text a field shows is in `MREFieldsStrings`. English and Arabic come with
+the package (`MREFieldsTranslations`): a field reads the language from the
+app's `Localizations`, so there is nothing to set up. An unsupported language
+falls back to English. A `strings` value on `MREFieldsTheme` always wins over
+the built-in text.
+
+To change a few texts and keep the rest of the language:
+
+<!-- snippet: builtin_strings -->
+```dart
+/// English and Arabic come with the package and follow the app locale with no
+/// setup. Change a few texts and keep the rest of the language:
+MREFieldsTheme arabicWithOneChange() => MREFieldsTheme(
+  strings: MREFieldsTranslations.arabic.copyWith(clearTooltip: 'إزالة'),
+);
+```
+
+For a language the package does not have, build the texts yourself and swap them
+when the app locale changes:
 
 <!-- snippet: strings -->
 ```dart

@@ -611,7 +611,7 @@ void main() {
           tester,
           Form(
             key: formKey,
-            child: MREPhoneFormField(initialCountry: _egypt),
+            child: MREPhoneFormField(initialCountry: _egypt, required: true),
           ),
         );
 
@@ -619,7 +619,7 @@ void main() {
         await tester.pump();
 
         expect(valid, isFalse);
-        expect(find.text('Enter a phone number'), findsOneWidget);
+        expect(find.text('This field is required'), findsOneWidget);
       },
     );
 
@@ -683,7 +683,11 @@ void main() {
       final key = GlobalKey<FormFieldState<MREPhoneNumber>>();
       await _pump(
         tester,
-        MREPhoneFormField(initialCountry: _egypt, fieldKey: key),
+        MREPhoneFormField(
+          initialCountry: _egypt,
+          fieldKey: key,
+          required: true,
+        ),
       );
 
       expect(key.currentState!.validate(), isFalse);

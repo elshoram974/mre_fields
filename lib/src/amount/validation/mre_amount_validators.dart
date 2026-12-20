@@ -10,7 +10,7 @@ extension MREAmountErrorText on MREFieldsStrings {
   /// Returns the localized message for [error].
   String amountError(MREAmountError error) {
     return switch (error) {
-      MREAmountError.empty => amountEmpty,
+      MREAmountError.empty => validation.requiredField,
       MREAmountError.invalid => amountInvalid,
       MREAmountError.negativeNotAllowed => amountNegativeNotAllowed,
       MREAmountError.zeroNotAllowed => amountZeroNotAllowed,
@@ -30,7 +30,7 @@ abstract final class MREAmountValidators {
   static String? check(
     String input, {
     int decimalDigits = 2,
-    bool required = true,
+    bool required = false,
     bool allowNegative = false,
     bool allowZero = true,
     double? min,
@@ -57,7 +57,7 @@ abstract final class MREAmountValidators {
   /// Validates a formatted or raw amount string.
   static FormFieldValidator<String> valid({
     int decimalDigits = 2,
-    bool required = true,
+    bool required = false,
     bool allowNegative = false,
     bool allowZero = true,
     double? min,

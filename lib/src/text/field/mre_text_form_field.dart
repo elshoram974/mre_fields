@@ -5,8 +5,10 @@ import '../../attachments/paste/mre_image_paste_behavior.dart';
 import '../../internal/mre_owned.dart';
 import '../../internal/mre_validation_observer.dart';
 import '../../theme/mre_field_error_builder.dart';
+import '../../theme/mre_fields_theme.dart';
 import 'mre_autofill.dart';
 import 'mre_debouncer.dart';
+import 'mre_required_text.dart';
 import 'mre_text_field.dart';
 import 'mre_safe_text_editing_controller.dart';
 
@@ -77,13 +79,20 @@ class MRETextFormField extends FormField<String> {
     int maxSuggestions = 20,
     ValueChanged<String>? onSuggestionSelected,
     MREImagePasteBehavior imagePaste = const MRENoImagePaste(),
-    super.validator,
+    bool required = false,
+    String? requiredMessage,
+    FormFieldValidator<String>? validator,
     super.onSaved,
     super.onReset,
     AutovalidateMode autovalidateMode = AutovalidateMode.onUserInteraction,
   }) : super(
          key: fieldKey ?? key,
          initialValue: controller?.text ?? initialValue ?? '',
+         validator: MRERequiredText.wrap(
+           required: required,
+           message: requiredMessage,
+           validator: validator,
+         ),
          autovalidateMode: autovalidateMode,
          builder: (field) {
            final state = field as _MRETextFormFieldState;
@@ -172,6 +181,17 @@ class _MRETextFormFieldState extends FormFieldState<String> {
     _text.addListener(_sync);
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _bindStrings();
+  }
+
+  void _bindStrings() => MRERequiredText.bind(
+    widget.validator,
+    MREFieldsTheme.of(context).strings.validation,
+  );
+
   MREOwned<TextEditingController> _adopt() => MREOwned(
     _field.controller,
     () => MRESafeTextEditingController(text: widget.initialValue),
@@ -184,6 +204,7 @@ class _MRETextFormFieldState extends FormFieldState<String> {
   @override
   void didUpdateWidget(covariant MRETextFormField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _bindStrings();
     if (oldWidget.controller != _field.controller) {
       _text.removeListener(_sync);
       final old = _controller;

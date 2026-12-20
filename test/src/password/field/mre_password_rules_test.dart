@@ -103,6 +103,7 @@ void main() {
           child: Column(
             children: [
               MREPasswordFormField(
+                required: true,
                 controller: primary,
                 labelText: 'Create password',
                 isNewPassword: true,

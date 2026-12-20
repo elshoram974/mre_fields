@@ -50,7 +50,7 @@ class MREOtpFormField extends FormField<String> {
     String? smsSenderPhoneNumber,
     MRESmsOtpReader smsReader = const MREPlatformSmsOtpReader(),
     Iterable<String>? autofillHints = const [AutofillHints.oneTimeCode],
-    bool required = true,
+    bool required = false,
     FormFieldValidator<String>? validator,
     FormFieldSetter<String>? onSaved,
     VoidCallback? onReset,

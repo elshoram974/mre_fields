@@ -7,7 +7,6 @@ const MREFieldsStrings mrePhoneStringsDe = MREFieldsStrings(
   countryPickerTitle: "Land auswählen",
   countrySearchHint: "Land oder Vorwahl suchen",
   noCountriesFound: "Keine Länder gefunden",
-  phoneEmpty: "Telefonnummer eingeben",
   phoneTooShort: "Die Telefonnummer ist zu kurz",
   phoneTooLong: "Die Telefonnummer ist zu lang",
   phoneInvalid: "Diese Telefonnummer ist ungültig",

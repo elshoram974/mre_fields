@@ -184,7 +184,7 @@ void main() {
     expect(formKey.currentState!.validate(), isFalse);
     await tester.pump();
 
-    expect(find.text('Enter a phone number'), findsOneWidget);
+    expect(find.text('This field is required'), findsOneWidget);
   });
 
   test('messages: English by default', () {

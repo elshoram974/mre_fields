@@ -124,6 +124,7 @@ export 'src/text/field/mre_text_form_field.dart';
 export 'src/theme/mre_field_error_builder.dart';
 export 'src/theme/mre_fields_strings.dart';
 export 'src/theme/mre_fields_theme.dart';
+export 'src/theme/mre_fields_translations.dart';
 export 'src/theme/mre_validation_strings.dart';
 export 'src/theme/mre_window_size.dart';
 export 'src/validation/mre_validators.dart';

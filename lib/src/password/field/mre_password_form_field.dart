@@ -65,7 +65,7 @@ class MREPasswordFormField extends FormField<String> {
     bool selectTextOnFocus = false,
     bool isNewPassword = false,
     Iterable<String>? autofillHints,
-    bool required = true,
+    bool required = false,
     int? minLength,
     MREPasswordRules? rules,
     Iterable<String> identity = const [],

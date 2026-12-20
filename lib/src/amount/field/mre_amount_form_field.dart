@@ -59,7 +59,7 @@ class MREAmountFormField extends FormField<MREAmountValue> {
     bool showClearButton = false,
     bool selectTextOnFocus = false,
     Iterable<String>? autofillHints = const [AutofillHints.transactionAmount],
-    bool required = true,
+    bool required = false,
     String? Function(MREAmountValue amount)? validator,
     FormFieldSetter<MREAmountValue>? onSaved,
     VoidCallback? onReset,

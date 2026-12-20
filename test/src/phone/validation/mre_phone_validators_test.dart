@@ -13,10 +13,13 @@ void main() {
     });
 
     test('says why a number is not valid, in English by default', () {
-      final validator = MREPhoneValidators.valid(country: _egypt);
+      final validator = MREPhoneValidators.valid(
+        country: _egypt,
+        required: true,
+      );
 
-      expect(validator(''), 'Enter a phone number');
-      expect(validator(null), 'Enter a phone number');
+      expect(validator(''), 'This field is required');
+      expect(validator(null), 'This field is required');
       expect(validator('0101234'), 'The phone number is too short');
       expect(validator('01012345678901234'), 'The phone number is too long');
       expect(validator('+999123456'), 'Unknown country code');
@@ -30,8 +33,9 @@ void main() {
     test('takes the message from your strings', () {
       final validator = MREPhoneValidators.valid(
         country: _egypt,
+        required: true,
         strings: const MREFieldsStrings(
-          phoneEmpty: 'اكتب رقم الهاتف',
+          validation: MREValidationStrings(requiredField: 'اكتب رقم الهاتف'),
           phoneTooShort: 'الرقم قصير',
         ),
       );

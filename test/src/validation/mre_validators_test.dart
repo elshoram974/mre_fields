@@ -33,7 +33,7 @@ void main() {
       final check = MREValidators.email(required: false);
       expect(check(''), isNull);
       expect(
-        MREValidators.email()(''),
+        MREValidators.email(required: true)(''),
         const MREValidationStrings().requiredField,
       );
       expect(check('user@mrecode.net'), isNull);
@@ -84,7 +84,7 @@ void main() {
 
       final composed = MREValidators.all([
         MREValidators.required(),
-        MREValidators.email(),
+        MREValidators.email(required: true),
       ]);
       expect(composed(''), const MREValidationStrings().requiredField);
       expect(composed('bad'), const MREValidationStrings().emailInvalid);

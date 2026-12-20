@@ -13,7 +13,7 @@ extension MREPhoneErrorText on MREFieldsStrings {
   /// The message for [error] in the strings you registered.
   String phoneError(MREPhoneError error) {
     return switch (error) {
-      MREPhoneError.empty => phoneEmpty,
+      MREPhoneError.empty => validation.requiredField,
       MREPhoneError.tooShort => phoneTooShort,
       MREPhoneError.tooLong => phoneTooLong,
       MREPhoneError.invalid => phoneInvalid,
@@ -38,7 +38,7 @@ abstract final class MREPhoneValidators {
     MRECountry? country,
     MRECountrySelection selection = const MRECountrySelection(),
     Set<MREPhoneType>? allowedTypes,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREPhoneError error)? errorText,
   }) {
@@ -62,7 +62,7 @@ abstract final class MREPhoneValidators {
     MRECountry? country,
     MRECountrySelection selection = const MRECountrySelection(),
     Set<MREPhoneType>? allowedTypes,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREPhoneError error)? errorText,
   }) {

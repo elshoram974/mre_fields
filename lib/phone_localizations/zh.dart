@@ -7,7 +7,6 @@ const MREFieldsStrings mrePhoneStringsZh = MREFieldsStrings(
   countryPickerTitle: "选择国家或地区",
   countrySearchHint: "搜索国家或区号",
   noCountriesFound: "未找到国家或地区",
-  phoneEmpty: "请输入电话号码",
   phoneTooShort: "电话号码太短",
   phoneTooLong: "电话号码太长",
   phoneInvalid: "电话号码无效",

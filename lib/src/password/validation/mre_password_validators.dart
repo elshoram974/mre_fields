@@ -15,7 +15,7 @@ extension MREPasswordErrorText on MREFieldsStrings {
     MREPasswordRules rules = const MREPasswordRules(),
   }) {
     return switch (error) {
-      MREPasswordError.empty => passwordEmpty,
+      MREPasswordError.empty => validation.requiredField,
       MREPasswordError.tooShort => passwordTooShort,
       MREPasswordError.tooLong => validation.passwordTooLongFor(
         rules.maxLength ?? 0,
@@ -95,7 +95,7 @@ abstract final class MREPasswordValidators {
     MREPasswordRules rules = const MREPasswordRules(),
     Iterable<String> identity = const [],
     String? confirmWith,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREPasswordError error)? errorText,
   }) {
@@ -118,7 +118,7 @@ abstract final class MREPasswordValidators {
     MREPasswordRules rules = const MREPasswordRules(),
     Iterable<String> identity = const [],
     ValueGetter<String>? confirmOf,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREPasswordError error)? errorText,
   }) {

@@ -36,7 +36,7 @@ abstract final class MREValidators {
   ///
   /// With [required] false an empty string passes.
   static FormFieldValidator<String> email({
-    bool required = true,
+    bool required = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
     String? invalidMessage,
@@ -57,7 +57,7 @@ abstract final class MREValidators {
   ///
   /// Set [requireHttps] true to reject plain `http://` links.
   static FormFieldValidator<String> url({
-    bool required = true,
+    bool required = false,
     bool requireHttps = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
@@ -84,7 +84,7 @@ abstract final class MREValidators {
   /// Requires at least [min] Unicode scalar values (runes).
   static FormFieldValidator<String> minLength(
     int min, {
-    bool required = true,
+    bool required = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
     String? tooShortMessage,
@@ -119,7 +119,7 @@ abstract final class MREValidators {
   static FormFieldValidator<String> length({
     int? min,
     int? max,
-    bool required = true,
+    bool required = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
     String? tooShortMessage,
@@ -150,7 +150,7 @@ abstract final class MREValidators {
   static FormFieldValidator<String> pattern(
     Pattern pattern, {
     required String message,
-    bool required = true,
+    bool required = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
   }) {
@@ -171,7 +171,7 @@ abstract final class MREValidators {
   /// confirming an email or password).
   static FormFieldValidator<String> match(
     ValueGetter<String> other, {
-    bool required = true,
+    bool required = false,
     MREValidationStrings strings = const MREValidationStrings(),
     String? requiredMessage,
     String? mismatchMessage,

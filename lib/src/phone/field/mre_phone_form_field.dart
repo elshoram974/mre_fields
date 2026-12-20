@@ -71,7 +71,7 @@ class MREPhoneFormField extends FormField<MREPhoneNumber> {
       AutofillHints.telephoneNumberNational,
       AutofillHints.telephoneNumber,
     ],
-    bool required = true,
+    bool required = false,
     String? Function(MREPhoneNumber number)? validator,
     FormFieldSetter<MREPhoneNumber>? onSaved,
     VoidCallback? onReset,

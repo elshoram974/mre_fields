@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-20
+
+### Breaking
+- `required` now defaults to `false` everywhere: `MREAmountFormField`,
+  `MREPasswordFormField`, `MREOtpFormField`, `MREPhoneFormField`, and the
+  headless validators (`MREValidators.email/url/...`, `MREAmountValidators`,
+  `MREOtpValidators`, `MREPasswordValidators`, `MREPhoneValidators`). It was
+  `true`. An empty value is valid unless the app says otherwise, as with
+  Flutter's own `TextFormField`. To keep the old behavior, pass `required: true`.
+- One message for an empty required field. `MREFieldsStrings.amountEmpty`,
+  `phoneEmpty`, `otpEmpty` and `passwordEmpty` are removed; every empty error
+  now uses `MREFieldsStrings.validation.requiredField`. Move your translated
+  text there. The optional phone locale files no longer set `phoneEmpty`.
+- `MREFieldsTheme.strings` is now optional. Reading it still gives English when
+  nothing was set, but fields now take the built-in texts of the current
+  locale (see Added).
+
+### Added
+- Built-in translations: English and Arabic (`MREFieldsTranslations`). Every
+  field, the clear and password buttons, the image tooltips, the country picker
+  and the password checklist read the language from the app's `Localizations`
+  through `MREFieldsTheme.of`, with no setup and no delegate. Unsupported
+  languages fall back to English. A `strings` value on the theme or a widget
+  parameter still wins. Use `MREFieldsTranslations.arabic.copyWith(...)` to
+  change a few texts. Headless validators have no context: pass `strings:`.
+- `required` and `requiredMessage` on `MRETextFormField`, with the message in
+  the language of the app. The `validator` you pass still runs after it.
+
+### Fixed
+- `test/architecture_test.dart` compared paths with `\` and `/` on Windows and
+  failed the barrel check.
+
 ## [0.8.3] - 2026-12-15
 
 ### Changed

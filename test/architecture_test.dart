@@ -191,18 +191,20 @@ void main() {
     });
 
     test('exports every file that declares a public MRE type or function', () {
+      String norm(File f) => f.path.replaceAll(r'\', '/');
+      final shown = exported.map((e) => e.replaceAll(r'\', '/')).toSet();
       final internal = <String>{
         for (final file in _libFiles())
           if (file.readAsStringSync().contains('@internal') ||
-              file.path.contains('/internal/') ||
-              file.path.contains('/previews/') ||
-              file.path.contains('paste_events_'))
-            file.path,
+              norm(file).contains('/internal/') ||
+              norm(file).contains('/previews/') ||
+              norm(file).contains('paste_events_'))
+            norm(file),
       };
       final missing = [
         for (final file in _libFiles())
-          if (!internal.contains(file.path) && !exported.contains(file.path))
-            file.path,
+          if (!internal.contains(norm(file)) && !shown.contains(norm(file)))
+            norm(file),
       ];
       expect(
         missing,

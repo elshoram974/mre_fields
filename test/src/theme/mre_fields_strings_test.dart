@@ -14,7 +14,7 @@ void main() {
       strings.closeViewerTooltip,
       strings.pasteImageLabel,
       strings.attachedImageLabel,
-      strings.phoneEmpty,
+      strings.validation.requiredField,
       strings.phoneTooShort,
       strings.phoneTooLong,
       strings.phoneInvalid,

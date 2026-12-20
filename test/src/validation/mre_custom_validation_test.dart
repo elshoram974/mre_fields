@@ -29,7 +29,7 @@ void main() {
           key: formKey,
           child: MRETextFormField(
             labelText: 'Email',
-            validator: MREValidators.email(),
+            validator: MREValidators.email(required: true),
             errorBuilder: (context, error) => Container(
               key: const Key('custom-err'),
               child: Text('! $error'),
@@ -70,10 +70,14 @@ void main() {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  MREPhoneFormField(labelText: 'Phone'),
-                  MREAmountFormField(labelText: 'Amount'),
-                  MREOtpFormField(labelText: 'OTP', length: 4),
-                  MREPasswordFormField(labelText: 'Password', minLength: 8),
+                  MREPhoneFormField(labelText: 'Phone', required: true),
+                  MREAmountFormField(labelText: 'Amount', required: true),
+                  MREOtpFormField(labelText: 'OTP', length: 4, required: true),
+                  MREPasswordFormField(
+                    labelText: 'Password',
+                    minLength: 8,
+                    required: true,
+                  ),
                 ],
               ),
             ),
@@ -88,20 +92,10 @@ void main() {
         await tester.pump();
 
         expect(
-          find.text('THEME::${const MREFieldsStrings().phoneEmpty}'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('THEME::${const MREFieldsStrings().amountEmpty}'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('THEME::${const MREFieldsStrings().otpEmpty}'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('THEME::${const MREFieldsStrings().passwordEmpty}'),
-          findsOneWidget,
+          find.text(
+            'THEME::${const MREFieldsStrings().validation.requiredField}',
+          ),
+          findsNWidgets(4),
         );
       },
     );

@@ -91,6 +91,7 @@ void main() {
           Form(
             key: formKey,
             child: MREOtpFormField(
+              required: true,
               length: 4,
               obscureText: true,
               onSaved: (value) => saved = value,
@@ -100,7 +101,10 @@ void main() {
 
         expect(formKey.currentState!.validate(), isFalse);
         await tester.pump();
-        expect(find.text(const MREFieldsStrings().otpEmpty), findsOneWidget);
+        expect(
+          find.text(const MREFieldsStrings().validation.requiredField),
+          findsOneWidget,
+        );
 
         await tester.enterText(find.byType(TextField), '12');
         await tester.pump();

@@ -52,7 +52,7 @@ final field = MREOtpField(
 ## Validate inside a form
 
 `MREOtpFormField` checks empty, incomplete, and invalid codes using
-`MREOtpValidators` and `MREFieldsStrings` (`otpEmpty`, `otpIncomplete`,
+`MREOtpValidators` and `MREFieldsStrings` (`validation.requiredField`, `otpIncomplete`,
 `otpInvalid`), saves the normalized code, and restores the initial code on
 `FormState.reset`:
 

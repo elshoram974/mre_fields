@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'mre_field_error_builder.dart';
 import 'mre_fields_strings.dart';
+import 'mre_fields_translations.dart';
 import 'mre_window_size.dart';
 
 /// Field-only tokens: corner radius, padding, breakpoints and texts.
@@ -34,9 +35,10 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
     this.expandedContentPadding = defaultExpandedContentPadding,
     this.compactBreakpoint = defaultCompactBreakpoint,
     this.expandedBreakpoint = defaultExpandedBreakpoint,
-    this.strings = const MREFieldsStrings(),
+    MREFieldsStrings? strings,
     this.errorBuilder,
-  }) : assert(
+  }) : _strings = strings, // ignore: prefer_initializing_formals
+       assert(
          compactBreakpoint < expandedBreakpoint,
          'compactBreakpoint must be smaller than expandedBreakpoint.',
        );
@@ -79,16 +81,31 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
   /// Width from which a field is [MREWindowSize.expanded].
   final double expandedBreakpoint;
 
+  final MREFieldsStrings? _strings;
+
   /// User-visible text of the fields.
-  final MREFieldsStrings strings;
+  ///
+  /// When no [MREFieldsStrings] was given, this is English. A field reads
+  /// the texts through [of], which then picks the built-in set of the current
+  /// locale (see [MREFieldsTranslations]).
+  MREFieldsStrings get strings => _strings ?? MREFieldsTranslations.english;
 
   /// Optional builder replacing the default validation error caption across all
   /// fields unless overridden on an individual field.
   final MREFieldErrorBuilder? errorBuilder;
 
   /// Returns the tokens registered on the nearest [Theme], or [defaults].
+  ///
+  /// When no [strings] were set, the texts are the built-in ones for the
+  /// locale of [context] ([MREFieldsTranslations.forLocale]).
   static MREFieldsTheme of(BuildContext context) {
-    return Theme.of(context).extension<MREFieldsTheme>() ?? defaults;
+    final tokens = Theme.of(context).extension<MREFieldsTheme>() ?? defaults;
+    if (tokens._strings != null) return tokens;
+    final texts = MREFieldsTranslations.forLocale(
+      Localizations.maybeLocaleOf(context),
+    );
+    if (identical(texts, MREFieldsTranslations.english)) return tokens;
+    return tokens.copyWith(strings: texts);
   }
 
   /// Classifies [width] against [compactBreakpoint] and [expandedBreakpoint].
@@ -131,7 +148,7 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
           expandedContentPadding ?? this.expandedContentPadding,
       compactBreakpoint: compactBreakpoint ?? this.compactBreakpoint,
       expandedBreakpoint: expandedBreakpoint ?? this.expandedBreakpoint,
-      strings: strings ?? this.strings,
+      strings: strings ?? _strings,
       errorBuilder: errorBuilder ?? this.errorBuilder,
     );
   }
@@ -169,7 +186,7 @@ class MREFieldsTheme extends ThemeExtension<MREFieldsTheme> {
         other.expandedBreakpoint,
         t,
       )!,
-      strings: t < 0.5 ? strings : other.strings,
+      strings: t < 0.5 ? _strings : other._strings,
       errorBuilder: t < 0.5 ? errorBuilder : other.errorBuilder,
     );
   }

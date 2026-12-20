@@ -98,12 +98,12 @@ void main() {
     });
 
     test('valid() uses localizable messages and honors required', () {
-      final validator = MREOtpValidators.valid(length: 4);
-      expect(validator(''), const MREFieldsStrings().otpEmpty);
+      final validator = MREOtpValidators.valid(length: 4, required: true);
+      expect(validator(''), const MREFieldsStrings().validation.requiredField);
       expect(validator('12'), const MREFieldsStrings().otpIncomplete);
       expect(validator('12x4'), const MREFieldsStrings().otpInvalid);
       expect(validator('1234'), isNull);
-      expect(MREOtpValidators.valid(length: 4, required: false)(''), isNull);
+      expect(MREOtpValidators.valid(length: 4)(''), isNull);
     });
   });
 

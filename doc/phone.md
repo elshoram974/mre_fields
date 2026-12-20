@@ -198,7 +198,7 @@ final field = MREPhoneFormField(
 
 // The error messages come from MREFieldsStrings, registered once in the theme:
 const strings = MREFieldsStrings(
-  phoneEmpty: 'اكتب رقم الهاتف',
+  validation: MREValidationStrings(requiredField: 'اكتب رقم الهاتف'),
   phoneTooShort: 'الرقم قصير',
   phoneInvalid: 'رقم غير صحيح',
 );

@@ -155,15 +155,17 @@ Widget constructor params override the theme for that instance.
 
 ### Localization
 
-English remains the default. Optional country-name and phone-message locales
-are individual Dart libraries, imported only when a host needs them. Hosts can
-supply or override any language; no `.tr()`, ARB files or runtime localization
-dependency is required. Unicode CLDR names retain `UNICODE-LICENSE.txt`.
+English and Arabic are built in (`MREFieldsTranslations`) and picked from the
+app locale; English is the fallback. Optional country-name and phone-message
+locales for more languages are individual Dart libraries, imported only when a
+host needs them. Hosts can supply or override any language; no `.tr()`, ARB
+files or runtime localization dependency is required. Unicode CLDR names retain `UNICODE-LICENSE.txt`.
 
 - All user-visible text sits in one immutable class, `MREFieldsStrings`
   (hints, empty states, picker title, validation messages, viewer labels).
   English defaults; hosts replace any field.
-- Resolution: widget param → `MREFieldsTheme.strings` → English default.
+- Resolution: widget param → `MREFieldsTheme.strings` → built-in text of the
+  app locale (en, ar) → English default.
 - Validation returns an error **reason** (`MREPhoneError`); text comes from
   `MREFieldsStrings` or a host `errorTextBuilder`.
 - Country names: optional `country_names/<locale>.dart`, or host `countryNameBuilder` / map by ISO code; English is the fallback.

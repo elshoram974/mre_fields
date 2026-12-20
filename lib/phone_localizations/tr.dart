@@ -7,7 +7,6 @@ const MREFieldsStrings mrePhoneStringsTr = MREFieldsStrings(
   countryPickerTitle: "Ülke seçin",
   countrySearchHint: "Ülke veya kod ara",
   noCountriesFound: "Ülke bulunamadı",
-  phoneEmpty: "Telefon numarası girin",
   phoneTooShort: "Telefon numarası çok kısa",
   phoneTooLong: "Telefon numarası çok uzun",
   phoneInvalid: "Bu telefon numarası geçerli değil",

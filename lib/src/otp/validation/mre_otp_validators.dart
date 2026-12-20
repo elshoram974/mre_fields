@@ -24,7 +24,7 @@ extension MREOtpErrorText on MREFieldsStrings {
   /// Returns the localized message for [error].
   String otpError(MREOtpError error) {
     return switch (error) {
-      MREOtpError.empty => otpEmpty,
+      MREOtpError.empty => validation.requiredField,
       MREOtpError.incomplete => otpIncomplete,
       MREOtpError.invalidCharacters => otpInvalid,
     };
@@ -66,7 +66,7 @@ abstract final class MREOtpValidators {
     String input, {
     int length = 6,
     MREOtpMode mode = MREOtpMode.digitsOnly,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREOtpError error)? errorText,
   }) {
@@ -83,7 +83,7 @@ abstract final class MREOtpValidators {
   static FormFieldValidator<String> valid({
     int length = 6,
     MREOtpMode mode = MREOtpMode.digitsOnly,
-    bool required = true,
+    bool required = false,
     MREFieldsStrings strings = const MREFieldsStrings(),
     String Function(MREOtpError error)? errorText,
   }) {

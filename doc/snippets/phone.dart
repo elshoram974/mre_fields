@@ -193,13 +193,13 @@ Widget arabicPhone() {
 
   // The error messages come from MREFieldsStrings, registered once in the theme:
   const strings = MREFieldsStrings(
-    phoneEmpty: 'اكتب رقم الهاتف',
+    validation: MREValidationStrings(requiredField: 'اكتب رقم الهاتف'),
     phoneTooShort: 'الرقم قصير',
     phoneInvalid: 'رقم غير صحيح',
   );
   // #endregion translate
 
-  return strings.phoneEmpty.isEmpty ? SizedBox() : field;
+  return strings.phoneTooShort.isEmpty ? SizedBox() : field;
 }
 
 /// Names for the countries a demo shows.

@@ -118,6 +118,7 @@ void main() {
         Form(
           key: formKey,
           child: MREPasswordFormField(
+            required: true,
             minLength: 8,
             onSaved: (value) => saved = value,
           ),
@@ -126,7 +127,10 @@ void main() {
 
       expect(formKey.currentState!.validate(), isFalse);
       await tester.pump();
-      expect(find.text(const MREFieldsStrings().passwordEmpty), findsOneWidget);
+      expect(
+        find.text(const MREFieldsStrings().validation.requiredField),
+        findsOneWidget,
+      );
 
       await tester.enterText(find.byType(TextField), 'short');
       await tester.pump();

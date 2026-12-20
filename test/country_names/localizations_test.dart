@@ -48,7 +48,10 @@ void main() {
       mrePhoneStringsAr.copyWith(phoneInvalid: 'رسالة خاصة').phoneInvalid,
       'رسالة خاصة',
     );
-    expect(mrePhoneStringsAr.amountEmpty, const MREFieldsStrings().amountEmpty);
+    expect(
+      mrePhoneStringsAr.validation.requiredField,
+      const MREFieldsStrings().validation.requiredField,
+    );
   });
 
   testWidgets('localized country names are displayed and searchable', (

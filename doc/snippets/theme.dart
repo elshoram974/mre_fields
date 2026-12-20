@@ -74,6 +74,14 @@ MREFieldsTheme customBreakpoints() {
   return tokens;
 }
 
+// #region builtin_strings
+/// English and Arabic come with the package and follow the app locale with no
+/// setup. Change a few texts and keep the rest of the language:
+MREFieldsTheme arabicWithOneChange() => MREFieldsTheme(
+  strings: MREFieldsTranslations.arabic.copyWith(clearTooltip: 'إزالة'),
+);
+// #endregion builtin_strings
+
 // #region strings
 /// Returns the field texts for [locale]. English is the fallback.
 MREFieldsStrings stringsFor(Locale locale) {
